@@ -4,8 +4,8 @@
 
 
 # Configuration directories and files
-SourceDirectory: /autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src
-BuildDirectory: /autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src/build
+SourceDirectory: /autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12
+BuildDirectory: /autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12/build
 
 # Where to place the cost data store
 CostDataFile: 
@@ -27,7 +27,7 @@ SubmitInactivityTimeout:
 NightlyStartTime: 00:00:00 EDT
 
 # Commands for the build/test/submit cycle
-ConfigureCommand: "/usr/bin/cmake" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src"
+ConfigureCommand: "/usr/bin/cmake" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12"
 MakeCommand: /usr/bin/cmake --build . --config "${CTEST_CONFIGURATION_TYPE}" -- -i
 DefaultCTestConfigurationType: Release
 
@@ -45,7 +45,7 @@ SVNOptions:
 SVNUpdateOptions: 
 
 # Git options
-GITCommand: 
+GITCommand: /usr/bin/git
 GITInitSubmodules: 
 GITUpdateOptions: 
 GITUpdateCustom: 
@@ -58,9 +58,9 @@ P4UpdateOptions:
 P4UpdateCustom: 
 
 # Generic update command
-UpdateCommand: 
+UpdateCommand: /usr/bin/git
 UpdateOptions: 
-UpdateType: 
+UpdateType: git
 
 # Compiler info
 Compiler: 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src"
+CMAKE_SOURCE_DIR = "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src/build"
+CMAKE_BINARY_DIR = "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12/build"
 
 # Utility rule file for NightlyCoverage.
 
@@ -82,6 +82,6 @@ CMakeFiles/NightlyCoverage.dir/clean:
 .PHONY : CMakeFiles/NightlyCoverage.dir/clean
 
 CMakeFiles/NightlyCoverage.dir/depend:
-	cd "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src/build" && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src/build" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src/build" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src/build/CMakeFiles/NightlyCoverage.dir/DependInfo.cmake" "--color=$(COLOR)"
+	cd "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12/build" && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12/build" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12/build" "/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-c12/build/CMakeFiles/NightlyCoverage.dir/DependInfo.cmake" "--color=$(COLOR)"
 .PHONY : CMakeFiles/NightlyCoverage.dir/depend
 

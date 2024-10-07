@@ -1,5 +1,5 @@
 CMakeFiles/game_text.dir/game_text.c.o: \
- /autofs/unitytravail/travail/tnguyen060/Project\ Tech/TD2/net-src/game_text.c \
+ /autofs/unitytravail/travail/tnguyen060/Project\ Tech/TD2/net-c12/game_text.c \
  /usr/include/stdc-predef.h /usr/include/stdlib.h \
  /usr/include/x86_64-linux-gnu/bits/libc-header-start.h \
  /usr/include/features.h /usr/include/features-time64.h \
@@ -24,6 +24,6 @@ CMakeFiles/game_text.dir/game_text.c.o: \
  /usr/include/x86_64-linux-gnu/bits/types/FILE.h \
  /usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h \
  /usr/include/x86_64-linux-gnu/bits/stdio_lim.h \
- /autofs/unitytravail/travail/tnguyen060/Project\ Tech/TD2/net-src/game.h \
+ /autofs/unitytravail/travail/tnguyen060/Project\ Tech/TD2/net-c12/game.h \
  /usr/lib/gcc/x86_64-linux-gnu/12/include/stdbool.h \
- /autofs/unitytravail/travail/tnguyen060/Project\ Tech/TD2/net-src/game_aux.h
+ /autofs/unitytravail/travail/tnguyen060/Project\ Tech/TD2/net-c12/game_aux.h
