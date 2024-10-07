@@ -1,0 +1,1 @@
+/usr/bin/cc -std=c99 -g -Wall -rdynamic CMakeFiles/game_text.dir/game_text.c.o -o game_text   -L"/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src"  -Wl,-rpath,"/autofs/unitytravail/travail/tnguyen060/Project Tech/TD2/net-src" -lgame

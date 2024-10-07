@@ -1,2 +1,0 @@
-REPOSITORY: https://gitlab.emi.u-bordeaux.fr/qdao001/project_test
-COMMIT: 8f21e8725286b1672fa6802840e3978480ea0902
