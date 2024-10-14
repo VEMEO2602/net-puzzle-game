@@ -10,14 +10,15 @@ int test_dummy() {
     return EXIT_SUCCESS;
 }
 
+int main(int argcount, char* argv[]) {
+    int test = EXIT_FAILURE;
 
-int main(int argcount, char* argv[])
-{
-  if (argcount == 2) {
-    if (strcmp(argv[1], "test_dummy") == 0) {
-      test = test_dummy();
-    }else {
-      test = EXIT_FAILURE;
+    if (argcount == 2) {
+        if (strcmp(argv[1], "dummy") == 0) {
+            test = test_dummy();
+        }
     }
-  }
+
+    return test;
 }
+
