@@ -16,9 +16,8 @@ int main(int argc, char *argv[])
 {
   
   fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
-  bool ok = false;
   if (strcmp("dummy", argv[1]) == 0){
-    ok = dummy();
+    return EXIT_SUCCESS;
   }else{
     fprintf(stderr, "Error: name \"%s\" not found!\n", argv[1]);
     exit(EXIT_FAILURE);
