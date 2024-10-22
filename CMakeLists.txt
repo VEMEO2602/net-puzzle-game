@@ -23,5 +23,11 @@ add_test(test_qdao001_dummy ./game_test_qdao001 dummy)
 add_test(test_spham_dummy ./game_test_spham dummy)
 add_test(test_tnguyen060_dummy ./game_test_tnguyen060 dummy)
 
-
+add_test(test_tnguyen060_test_game_get_piece_shape ./game_test_tnguyen060 game_get_piece_shape)
+add_test(test_tnguyen060_test_game_get_piece_orientation ./game_test_tnguyen060 game_get_piece_orientation)
+add_test(test_tnguyen060_test_game_play_move ./game_test_tnguyen060 game_play_move)
+add_test(test_tnguyen060_test_game_won ./game_test_tnguyen060 game_won)
+add_test(test_tnguyen060_test_game_reset_orientation ./game_test_tnguyen060 game_reset_orientation)
+add_test(test_tnguyen060_test_game_shuffle_orientation ./game_test_tnguyen060 game_shuffle_orientation)
+add_test(test_tnguyen060_test_game_print ./game_test_tnguyen060 game_print)
 
