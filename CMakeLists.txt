@@ -31,3 +31,12 @@ add_test(test_tnguyen060_test_game_reset_orientation ./game_test_tnguyen060 game
 add_test(test_tnguyen060_test_game_shuffle_orientation ./game_test_tnguyen060 game_shuffle_orientation)
 add_test(test_tnguyen060_test_game_print ./game_test_tnguyen060 game_print)
 
+
+
+add_test(test_spham_test_game_new_empty ./game_test_spham game_new_empty)
+add_test(test_spham_test_game_new ./game_test_spham game_new)
+add_test(test_spham_test_game_copy ./game_test_spham game_copy)
+add_test(test_spham_test_game_equal ./game_test_spham game_equal)
+add_test(test_spham_test_game_delete ./game_test_spham game_delete)
+add_test(test_spham_test_game_set_piece_shape ./game_test_spham game_set_piece_shape)
+add_test(test_spham_test_game_set_piece_orientation ./game_test_spham game_set_piece_orientation)
