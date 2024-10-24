@@ -43,7 +43,7 @@ int test_game_default_solution(){
     if(g==NULL||g1==NULL){
         return EXIT_FAILURE;
     }
-    
+//haha
     /*shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE]={{CORNER,ENDPOINT,ENDPOINT,CORNER,ENDPOINT},
                                                     {TEE,TEE,TEE,TEE,TEE},
                                                     {ENDPOINT,ENDPOINT,TEE,ENDPOINT,SEGMENT},
