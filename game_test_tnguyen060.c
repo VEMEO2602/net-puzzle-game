@@ -69,6 +69,7 @@ int test_game_get_piece_orientation(){
 }
 int test_game_reset_orientation(){
     game g = game_default();
+    game_reset_orientation(g);
     direction ori;
     for (int i = 0; i < DEFAULT_SIZE; i++){
         for (int j = 0; j< DEFAULT_SIZE;j++){
