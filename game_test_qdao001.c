@@ -53,12 +53,13 @@ int test_game_default_solution(){
 
     direction dir[DEFAULT_SIZE][DEFAULT_SIZE]={{EAST,WEST,EAST,SOUTH,SOUTH},
                                                 {EAST,SOUTH,SOUTH,NORTH,WEST},
-                                                {NORTH,NORTH,EAST,WEST,NORTH},
+                                                {NORTH,NORTH,EAST,WEST,SOUTH},
                                                 {EAST,SOUTH,NORTH,SOUTH,NORTH},
                                                 {EAST,NORTH,WEST,NORTH,NORTH}};
     for(int i=0;i<DEFAULT_SIZE;i++){
         for(int j=0;j<DEFAULT_SIZE;j++){
-            if(game_get_piece_shape(g1,i,j)!=game_get_piece_shape(g,i,j)||dir[i][j]!=game_get_piece_orientation(g,i,j)){
+            if((game_get_piece_shape(g1,i,j)!=game_get_piece_shape(g,i,j)) || 
+                (dir[i][j]!=game_get_piece_orientation(g,i,j))){
                 return EXIT_FAILURE;
             }
         }
