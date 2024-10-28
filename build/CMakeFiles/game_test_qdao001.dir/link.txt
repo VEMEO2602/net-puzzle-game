@@ -1,0 +1,1 @@
+/usr/bin/cc -std=c99 -g -Wall CMakeFiles/game_test_qdao001.dir/game_test_qdao001.c.o -o game_test_qdao001   -L/home/vemeo/net-c12  -Wl,-rpath,/home/vemeo/net-c12 -lgame 
