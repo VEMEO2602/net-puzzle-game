@@ -1,4 +1,3 @@
-#include <assert.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -73,11 +72,25 @@ int test_game_copy(){
 int test_game_equal(){
   game g1 = game_default();
   game g2 = game_default();
-  if(game_equal( g1,  g2, true )==false){
+  bool equal = true;
+
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j) ||
+          game_get_piece_orientation(g1, i, j) != game_get_piece_orientation(g2, i, j)) {
+        equal = false;
+        break;
+      }
+    }
+    if (!equal) break;
+  }
+
+  if (!equal || !game_equal(g1, g2, true)) {
     game_delete(g1);
     game_delete(g2);
     return EXIT_FAILURE;
   }
+
   game_delete(g1);
   game_delete(g2);
   return EXIT_SUCCESS;
