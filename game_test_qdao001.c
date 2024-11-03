@@ -218,7 +218,11 @@ int test_game_is_connected(){
     
     bool ok1=game_is_connected(solve);
     bool ok2=!game_is_connected(def);
-    if(ok1 && ok2){
+
+    game_set_piece_orientation(solve,2,4,NORTH);
+    bool ok3=game_is_connected(solve);
+
+    if(ok1 && ok2 && ok3){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
