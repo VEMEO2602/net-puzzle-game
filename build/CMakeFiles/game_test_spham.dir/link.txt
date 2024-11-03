@@ -1,1 +1,0 @@
-/usr/bin/cc -std=c99 -g -Wall CMakeFiles/game_test_spham.dir/game_test_spham.c.o -o game_test_spham   -L/home/vemeo/net-c12  -Wl,-rpath,/home/vemeo/net-c12 -lgame 
