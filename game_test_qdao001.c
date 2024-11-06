@@ -213,21 +213,45 @@ int test_game_is_well_pair(){
 }
 
 int test_game_is_connected(){
+
+    game new=game_new_empty();
     game solve=game_default_solution();
     game def=game_default();
     
+    shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE]={{ENDPOINT,SEGMENT,SEGMENT,SEGMENT,CORNER},
+                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,CORNER},
+                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,CORNER},
+                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,TEE},
+                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,CORNER}
+                                                    };
+    direction dir[DEFAULT_SIZE][DEFAULT_SIZE]={{EAST,EAST,EAST,EAST,SOUTH},
+                                                {EAST,EAST,EAST,EAST,WEST},
+                                                {NORTH,EAST,EAST,EAST,SOUTH},
+                                                {EAST,EAST,EAST,EAST,WEST},
+                                                {NORTH,EAST,EAST,EAST,WEST}};
+    for(int i=0;i<DEFAULT_SIZE;i++){
+        for(int j=0;j<DEFAULT_SIZE;j++){
+            game_set_piece_shape(new,i,j,default_shape[i][j]);
+            game_set_piece_orientation(new,i,j,dir[i][j]);
+        }
+    }
+    
+
     bool ok1=game_is_connected(solve);
     bool ok2=!game_is_connected(def);
 
     game_set_piece_orientation(solve,2,4,NORTH);
     bool ok3=game_is_connected(solve);
+    bool ok4=game_is_connected(new);
+    game_delete(new);
+    game_delete(solve);
+    game_delete(def);
 
-    if(ok1 && ok2 && ok3){
+    if(ok1 && ok2 && ok3 && ok4){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
 }
-
 
 int main(int argc, char* argv[]){
     int test;
@@ -265,4 +289,3 @@ int main(int argc, char* argv[]){
     }
     return EXIT_FAILURE;
 }
-
