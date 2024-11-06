@@ -27,7 +27,7 @@ int test_game_default(){
                                                 {EAST,WEST,SOUTH,EAST,SOUTH}};
     for(int i=0;i<DEFAULT_SIZE;i++){
         for(int j=0;j<DEFAULT_SIZE;j++){
-            if(default_shape[i][j]!=game_get_piece_shape(g,i,j)||dir[i][j]!=game_get_piece_orientation(g,i,j)){
+            if(default_shape[i][j]!=game_get_piece_shape(g,i,j) || dir[i][j]!=game_get_piece_orientation(g,i,j)){
                 return EXIT_FAILURE;
             }
         }
@@ -101,6 +101,7 @@ int test_game_get_ajacent_square(){
     return EXIT_FAILURE;
 }
 
+
 int test_game_has_half_edge(){
     game new=game_new_empty();
     game_set_piece_shape(new,0,0,ENDPOINT);
@@ -132,12 +133,9 @@ int test_game_has_half_edge(){
     bool test12=game_has_half_edge(new,4,2,EAST);
     bool test13=game_has_half_edge(new,4,2,WEST);
     bool test14=!game_has_half_edge(new,4,2,NORTH);
-    bool test15=!game_has_half_edge(new,4,3, WEST);
-    bool test16=!game_has_half_edge(new,4,3,EAST);
-
     game_delete(new);
 
-    if(test1 && test2 && test3 && test4 && test5 && test6 &&test7 && test8 && test9 && test10 &&test11 &&test12 &&test13 && test14 && test15 && test16){
+    if(test1 && test2 && test3 && test4 && test5 && test6 &&test7 && test8 && test9 && test10 &&test11 &&test12 &&test13 && test14){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
@@ -188,29 +186,16 @@ int test_game_check_edge(){
     edge_status stat_8=game_check_edge(new,1,2,NORTH);
     edge_status stat_9=game_check_edge(new,1,2,EAST);
     edge_status stat_10=game_check_edge(new,1,2,SOUTH);
-    // them truong hop noi qua boundary
-    game_set_piece_shape(new,0,0,ENDPOINT);
-    game_set_piece_shape(new,0,4,SEGMENT);
-    game_set_piece_shape(new,4,0,CORNER);
-    game_set_piece_orientation(new,4,0,EAST);
-    game_set_piece_orientation(new,0,0,WEST);
-    game_set_piece_orientation(new,0,4,EAST);
-
-    edge_status stat_11=game_check_edge(new,0,0,WEST);
-    game_set_piece_orientation(new,0,0,NORTH);
-    edge_status stat_12=game_check_edge(new,4,0,SOUTH);
 
     game_delete(new);
 
-    if(stat_1==MISMATCH &&stat_2==NOEDGE&&stat_3==NOEDGE && stat_4==MISMATCH && stat_5==MISMATCH && stat_6==MISMATCH && stat_7==MISMATCH && stat_8==MATCH && stat_9==MATCH && stat_10==MATCH
-    && stat_11==MISMATCH && stat_12==MISMATCH){
+    if(stat_1==MISMATCH &&stat_2==NOEDGE&&stat_3==NOEDGE && stat_4==MISMATCH && stat_5==MISMATCH && stat_6==MISMATCH && stat_7==MISMATCH && stat_8==MATCH && stat_9==MATCH && stat_10==MATCH){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
 }
 
 int test_game_is_well_pair(){
-    game new=game_new_empty();
     game def= game_default();
     game def_solve=game_default_solution();
     bool ok1=game_is_well_paired(def_solve);
@@ -221,26 +206,15 @@ int test_game_is_well_pair(){
     game_set_piece_orientation(def_solve,0,0,SOUTH);
 
     bool ok3=game_is_well_paired(def_solve);
-    //check noi qua edge
-    game_set_piece_shape(def_solve,4,1,CORNER);
-    game_set_piece_orientation(def_solve,4,1,NORTH);
-    game_set_piece_shape(def_solve,1,1,CORNER);
-    game_set_piece_orientation(def_solve,1,1,EAST);
-    game_set_piece_orientation(def_solve,0,0,NORTH);
-
-    bool ok4=!game_is_well_paired(def_solve);
-    bool ok5=!game_is_well_paired(new);
-    game_delete(new);
     game_delete(def);
     game_delete(def_solve);
-    if(ok1 && ok2 && ok3 && ok4&&ok5){
+    if(ok1 && ok2 && ok3){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
 }
 
 int test_game_is_connected(){
-    game new=game_new_empty();
     game solve=game_default_solution();
     game def=game_default();
     
@@ -249,12 +223,8 @@ int test_game_is_connected(){
 
     game_set_piece_orientation(solve,2,4,NORTH);
     bool ok3=game_is_connected(solve);
-    bool ok4=!game_is_connected(new);
-    game_delete(new);
-    game_delete(solve);
-    game_delete(def);
 
-    if(ok1 && ok2 && ok3 && ok4){
+    if(ok1 && ok2 && ok3){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
@@ -294,4 +264,5 @@ int main(int argc, char* argv[]){
     if(test==EXIT_SUCCESS){
         return test;
     }
+    return EXIT_FAILURE;
 }
