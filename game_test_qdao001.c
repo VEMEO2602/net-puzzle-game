@@ -218,17 +218,17 @@ int test_game_is_connected(){
     game solve=game_default_solution();
     game def=game_default();
     
-    shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE]={{ENDPOINT,SEGMENT,SEGMENT,SEGMENT,CORNER},
-                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,CORNER},
-                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,CORNER},
-                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,TEE},
-                                                    {CORNER,SEGMENT,SEGMENT,SEGMENT,CORNER}
+    shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE]={{ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT},
+                                                    {ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT},
+                                                    {ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT},
+                                                    {ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT,SEGMENT},
+                                                    {ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT,ENDPOINT}
                                                     };
-    direction dir[DEFAULT_SIZE][DEFAULT_SIZE]={{EAST,EAST,EAST,EAST,SOUTH},
-                                                {EAST,EAST,EAST,EAST,WEST},
-                                                {NORTH,EAST,EAST,EAST,SOUTH},
-                                                {EAST,EAST,EAST,EAST,WEST},
-                                                {NORTH,EAST,EAST,EAST,WEST}};
+    direction dir[DEFAULT_SIZE][DEFAULT_SIZE]={{EAST,WEST,EAST,WEST,SOUTH},
+                                                {EAST,WEST,EAST,WEST,NORTH},
+                                                {EAST,WEST,EAST,WEST,SOUTH},
+                                                {EAST,WEST,EAST,WEST,SOUTH},
+                                                {EAST,WEST,EAST,WEST,NORTH}};
     for(int i=0;i<DEFAULT_SIZE;i++){
         for(int j=0;j<DEFAULT_SIZE;j++){
             game_set_piece_shape(new,i,j,default_shape[i][j]);
@@ -242,7 +242,7 @@ int test_game_is_connected(){
 
     game_set_piece_orientation(solve,2,4,NORTH);
     bool ok3=game_is_connected(solve);
-    bool ok4=game_is_connected(new);
+    bool ok4=!game_is_connected(new);
     game_delete(new);
     game_delete(solve);
     game_delete(def);
@@ -289,3 +289,4 @@ int main(int argc, char* argv[]){
     }
     return EXIT_FAILURE;
 }
+
