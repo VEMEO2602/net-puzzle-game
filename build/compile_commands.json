@@ -1,0 +1,22 @@
+[
+{
+  "directory": "/home/vemeo/net-c12/build",
+  "command": "/usr/bin/cc   -std=c99 -g -Wall -g -o CMakeFiles/game_text.dir/game_text.c.o -c /home/vemeo/net-c12/game_text.c",
+  "file": "/home/vemeo/net-c12/game_text.c"
+},
+{
+  "directory": "/home/vemeo/net-c12/build",
+  "command": "/usr/bin/cc   -std=c99 -g -Wall -g -o CMakeFiles/game_test_qdao001.dir/game_test_qdao001.c.o -c /home/vemeo/net-c12/game_test_qdao001.c",
+  "file": "/home/vemeo/net-c12/game_test_qdao001.c"
+},
+{
+  "directory": "/home/vemeo/net-c12/build",
+  "command": "/usr/bin/cc   -std=c99 -g -Wall -g -o CMakeFiles/game_test_tnguyen060.dir/game_test_tnguyen060.c.o -c /home/vemeo/net-c12/game_test_tnguyen060.c",
+  "file": "/home/vemeo/net-c12/game_test_tnguyen060.c"
+},
+{
+  "directory": "/home/vemeo/net-c12/build",
+  "command": "/usr/bin/cc   -std=c99 -g -Wall -g -o CMakeFiles/game_test_spham.dir/game_test_spham.c.o -c /home/vemeo/net-c12/game_test_spham.c",
+  "file": "/home/vemeo/net-c12/game_test_spham.c"
+}
+]
