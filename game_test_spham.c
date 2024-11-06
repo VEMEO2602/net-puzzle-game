@@ -13,7 +13,6 @@ bool test_dummy(){
 
 //done 
 int test_game_new_empty(){
-  game g = game_default();
   game g = game_new_empty();
   for (int i=0; i < DEFAULT_SIZE; i++ ){
     for (int j=0; j < DEFAULT_SIZE; j++ ){
@@ -157,10 +156,4 @@ int main(int argcount, char* argv[]) {
     }
     return EXIT_FAILURE;
 }
-
-
-
-
-
-
 
