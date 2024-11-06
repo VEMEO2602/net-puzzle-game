@@ -1,1 +1,0 @@
-/usr/bin/cc -std=c99 -g -Wall -g CMakeFiles/game_text.dir/game_text.c.o -o game_text   -L/home/vemeo/net-c12  -Wl,-rpath,/home/vemeo/net-c12 -lgame 
