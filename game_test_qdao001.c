@@ -211,7 +211,7 @@ int test_game_is_well_pair(){
     }
     return EXIT_FAILURE;
 }
-
+//done
 int test_game_is_connected(){
 
     game new=game_new_empty();
