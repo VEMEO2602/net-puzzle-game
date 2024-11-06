@@ -72,28 +72,28 @@ int test_game_default_solution(){
 }
 
 int test_game_get_ajacent_square(){
-    game new=game_new_empty();
+    game new_game=game_new_empty();
     uint i_next;
     uint j_next;
     uint *pi_next=&i_next;
     uint *pj_next=&j_next;
-    bool test1=game_get_ajacent_square(new,0,0,EAST,pi_next,pj_next);
-    bool test11=!game_get_ajacent_square(new,0,0,WEST,pi_next,pj_next);
+    bool test1=game_get_ajacent_square(new_game,0,0,EAST,pi_next,pj_next);
+    bool test11=!game_get_ajacent_square(new_game,0,0,WEST,pi_next,pj_next);
 
-    bool test2=!game_get_ajacent_square(new,4,0,SOUTH,pi_next,pj_next);
-    bool test3=game_get_ajacent_square(new,4,0,NORTH,pi_next,pj_next);
+    bool test2=!game_get_ajacent_square(new_game,4,0,SOUTH,pi_next,pj_next);
+    bool test3=game_get_ajacent_square(new_game,4,0,NORTH,pi_next,pj_next);
 
-    bool test4=game_get_ajacent_square(new,0,4,WEST,pi_next,pj_next);
-    bool test5=!game_get_ajacent_square(new,0,4,EAST,pi_next,pj_next);
+    bool test4=game_get_ajacent_square(new_game,0,4,WEST,pi_next,pj_next);
+    bool test5=!game_get_ajacent_square(new_game,0,4,EAST,pi_next,pj_next);
 
-    bool test6=!game_get_ajacent_square(new,2,4,EAST,pi_next,pj_next);
-    bool test7=game_get_ajacent_square(new,2,4,NORTH,pi_next,pj_next);
+    bool test6=!game_get_ajacent_square(new_game,2,4,EAST,pi_next,pj_next);
+    bool test7=game_get_ajacent_square(new_game,2,4,NORTH,pi_next,pj_next);
 
-    bool test8=!game_get_ajacent_square(new,4,4,EAST,pi_next,pj_next);
-    bool test9=!game_get_ajacent_square(new,0,0,WEST,pi_next,pj_next);
-    bool test10=!game_get_ajacent_square(new,4,4,SOUTH,pi_next,pj_next);
+    bool test8=!game_get_ajacent_square(new_game,4,4,EAST,pi_next,pj_next);
+    bool test9=!game_get_ajacent_square(new_game,0,0,WEST,pi_next,pj_next);
+    bool test10=!game_get_ajacent_square(new_game,4,4,SOUTH,pi_next,pj_next);
 
-    game_delete(new);
+    game_delete(new_game);
     if(test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8 && test9 && test10 && test11){
         return EXIT_SUCCESS;
     }
@@ -212,6 +212,7 @@ int test_game_is_well_pair(){
     return EXIT_FAILURE;
 }
 
+//done
 int test_game_is_connected(){
 
     game new=game_new_empty();
