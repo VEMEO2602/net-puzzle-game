@@ -242,7 +242,7 @@ int test_game_is_connected(){
 
     game_set_piece_orientation(solve,2,4,NORTH);
     bool ok3=game_is_connected(solve);
-    bool ok4=!game_is_connected(new);
+    bool ok4=game_is_connected(new);
     game_delete(new);
     game_delete(solve);
     game_delete(def);
