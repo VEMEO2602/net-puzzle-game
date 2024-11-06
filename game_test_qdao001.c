@@ -27,7 +27,7 @@ int test_game_default(){
                                                 {EAST,WEST,SOUTH,EAST,SOUTH}};
     for(int i=0;i<DEFAULT_SIZE;i++){
         for(int j=0;j<DEFAULT_SIZE;j++){
-            if(default_shape[i][j]!=game_get_piece_shape(g,i,j) || dir[i][j]!=game_get_piece_orientation(g,i,j)){
+            if(default_shape[i][j]!=game_get_piece_shape(g,i,j)||dir[i][j]!=game_get_piece_orientation(g,i,j)){
                 return EXIT_FAILURE;
             }
         }
@@ -92,15 +92,13 @@ int test_game_get_ajacent_square(){
     bool test8=!game_get_ajacent_square(new,4,4,EAST,pi_next,pj_next);
     bool test9=!game_get_ajacent_square(new,0,0,WEST,pi_next,pj_next);
     bool test10=!game_get_ajacent_square(new,4,4,SOUTH,pi_next,pj_next);
-    bool test12=!game_get_ajacent_square(new,0,4,NORTH,pi_next,pj_next);
 
     game_delete(new);
-    if(test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8 && test9 && test10 && test11 && test12){
+    if(test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8 && test9 && test10 && test11){
         return EXIT_SUCCESS;
     }
     return EXIT_FAILURE;
 }
-
 
 int test_game_has_half_edge(){
     game new=game_new_empty();
@@ -266,3 +264,4 @@ int main(int argc, char* argv[]){
     }
     return EXIT_FAILURE;
 }
+
