@@ -87,14 +87,13 @@ int test_game_equal()
 }
 
 
-int test_game_delete(){
+int test_game_delete()
+{
   game g = game_default();
   game_delete(g);
-  if(g == NULL){
-    return EXIT_FAILURE;
-  }
   return EXIT_SUCCESS;
 }
+
 
 int test_game_set_piece_shape(){
   game g = game_default();
