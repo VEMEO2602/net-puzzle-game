@@ -75,7 +75,7 @@ int test_game_equal()
   game g1 = game_default();
   game g2 = game_default();
 
-  if (game_equal(g1 , g2,true)) {
+  if (game_equal(g1 , g2,false)) {
     game_delete(g1);
     game_delete(g2);
     return EXIT_SUCCESS;
