@@ -91,15 +91,20 @@ int test_game_delete()
 
 
 int test_game_set_piece_shape(){
-  game g = game_new_empty();
-  game_set_piece_shape(g,0,0,SEGMENT);
-  game_set_piece_shape(g,0,1,TEE);
-
-  if (game_get_piece_shape(g,0,0) == SEGMENT && game_get_piece_shape(g,0,1) == TEE && game_get_piece_shape(g,0,2) == EMPTY){
+  game g = game_default();
+  game g1 = game_new_empty();
+  for (int i = 0; i < DEFAULT_SIZE; i++){
+    for (int j = 0; j < DEFAULT_SIZE; j++){
+      game_set_piece_shape(g,i,j,EMPTY);
+    }
+  }
+  if (game_equal(g,g1,true)==true){
     game_delete(g);
+    game_delete(g1);
     return EXIT_SUCCESS;
   }
-  game_delete(g);    
+  game_delete(g);
+  game_delete(g1);
   return EXIT_FAILURE;
 }
 
