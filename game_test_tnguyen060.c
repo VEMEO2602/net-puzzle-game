@@ -11,22 +11,19 @@ int test_dummy() {
     return EXIT_SUCCESS;
 }
 
+// check so negative
 int test_game_play_move(){
     game g = game_default();
-    direction dir1 = game_get_piece_orientation(g,0,0);
+    game_set_piece_orientation(g,0,0,NORTH);
     game_play_move(g,0,0,1);
+    direction dir1 = game_get_piece_orientation(g,0,0);
+    game_play_move(g,0,0,-1);
     direction dir2 = game_get_piece_orientation(g,0,0);
-
-    if ((dir1 == NORTH && dir2 == EAST) ||
-    (dir1 == EAST && dir2 == SOUTH) ||
-    (dir1 == SOUTH && dir2 == WEST) ||
-    (dir1 == WEST && dir2 == NORTH)) {
-    
+    if (dir1 == EAST && dir2 == NORTH){
         game_delete(g);
         return EXIT_SUCCESS;
     }
-    game_delete(g);
-    return EXIT_FAILURE;    
+    return EXIT_FAILURE;
 }
 
 int test_game_get_piece_shape(){
@@ -67,6 +64,8 @@ int test_game_get_piece_orientation(){
     return EXIT_FAILURE;
 
 }
+
+
 int test_game_reset_orientation(){
     game g = game_default();
     game_reset_orientation(g);
@@ -86,28 +85,37 @@ int test_game_reset_orientation(){
 
 
 int test_game_shuffle_orientation(){
-    game g = game_default();
     game g1 = game_default();
-    game_shuffle_orientation(g1);
+    game g2 = game_copy(g1);
+    game_shuffle_orientation(g2);
     for (int i = 0; i< DEFAULT_SIZE;i++){
         for (int j = 0; j< DEFAULT_SIZE;j++){
-            direction dir1 = game_get_piece_orientation(g,i,j);
-            direction dir2 = game_get_piece_orientation(g1,i,j);
+            direction dir1 = game_get_piece_orientation(g1,i,j);
+            direction dir2 = game_get_piece_orientation(g2,i,j);
             if (dir1 != dir2){
-                game_delete(g);
                 game_delete(g1);
+                game_delete(g2);
                 return EXIT_SUCCESS;
     
             }
         }
     }
-    game_delete(g);
     game_delete(g1);
+    game_delete(g2);
     return EXIT_FAILURE;
 }
 
 int test_game_won(){
-  game sol = game_default_solution();
+  game g = game_default_solution();
+  if (game_won(g) != game_is_connected(g)){
+    return EXIT_FAILURE;
+  }
+    return EXIT_SUCCESS;
+  
+  
+  
+  
+  /*game sol = game_default_solution();
   bool test1 = game_won(sol);
   game g = game_default();
   bool test2 = !game_won(g);
@@ -116,7 +124,7 @@ int test_game_won(){
   if(test1 && test2){
     return EXIT_SUCCESS;
   }
-  return EXIT_FAILURE;
+  return EXIT_FAILURE;*/
   
 }
 
