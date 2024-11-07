@@ -91,12 +91,11 @@ int test_game_delete()
 
 
 int test_game_set_piece_shape(){
-  game g = game_default();
-  game_set_piece_shape(g,0,0,CORNER);
+  game g = game_new_empty();
+  game_set_piece_shape(g,0,0,SEGMENT);
   game_set_piece_shape(g,0,1,TEE);
-  shape shap1 = game_get_piece_shape(g,0,0);
-  shape shap2 = game_get_piece_shape(g,0,1);
-  if (shap1 == CORNER && shap2 == TEE){
+
+  if (game_get_piece_shape(g,0,0) == SEGMENT && game_get_piece_shape(g,0,1) == TEE && game_get_piece_shape(g,0,2) == EMPTY){
     game_delete(g);
     return EXIT_SUCCESS;
   }
@@ -105,12 +104,10 @@ int test_game_set_piece_shape(){
 }
 
 int test_game_set_piece_orientation(){
-  game g = game_default();
+  game g = game_new_empty();
   game_set_piece_orientation(g,0,0,SOUTH);
-  game_set_piece_orientation(g,0,1,NORTH);
-  direction dir1 = game_get_piece_orientation(g,0,0);
-  direction dir2 = game_get_piece_orientation(g,0,1);
-  if (dir1 == SOUTH && dir2 == NORTH){
+  game_set_piece_orientation(g,0,1,EAST);
+  if (game_get_piece_orientation(g,0,0) == SOUTH && game_get_piece_orientation(g,0,1) == EAST && game_get_piece_orientation(g,0,2)== NORTH){
     game_delete(g);
     return EXIT_SUCCESS;
   }
