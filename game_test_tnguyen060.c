@@ -106,16 +106,7 @@ int test_game_shuffle_orientation(){
 }
 
 int test_game_won(){
-  game g = game_default_solution();
-  if (game_won(g) != game_is_connected(g)){
-    return EXIT_FAILURE;
-  }
-    return EXIT_SUCCESS;
-  
-  
-  
-  
-  /*game sol = game_default_solution();
+  game sol = game_default_solution();
   bool test1 = game_won(sol);
   game g = game_default();
   bool test2 = !game_won(g);
@@ -124,7 +115,7 @@ int test_game_won(){
   if(test1 && test2){
     return EXIT_SUCCESS;
   }
-  return EXIT_FAILURE;*/
+  return EXIT_FAILURE;
   
 }
 
