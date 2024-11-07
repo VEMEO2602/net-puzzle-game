@@ -69,15 +69,32 @@ int test_game_copy(){
 int test_game_equal()
 {
   game g1 = game_default();
-  game g2 = game_copy(g1);
-  if (game_equal(g1,g2,true) == false) {
+  game g2 = game_default();
+  game g3 = game_default_solution();
+  game g4 = game_default_solution();
+ 
+  game_set_piece_orientation( g4, 2, 4, NORTH);
+  if (!game_equal(g1 , g2,false) || game_equal(g3 , g4,false)) {
     game_delete(g1);
     game_delete(g2);
+    game_delete(g4);
+    game_delete(g3);
+    return EXIT_FAILURE;
+  }
+  game_set_piece_shape(g1,0 ,0,TEE );
+  if (game_equal(g2 , g1,true)|| !game_equal(g3, g4, true)){
+    game_delete(g1);
+    game_delete(g2);
+    game_delete(g4);
+    game_delete(g3);
     return EXIT_FAILURE;
   }
 
+
   game_delete(g1);
   game_delete(g2);
+  game_delete(g4);
+  game_delete(g3);
   return EXIT_SUCCESS;
 }
 
