@@ -200,17 +200,6 @@ int test_game_won() {
   return EXIT_SUCCESS;
 }
 
-game_play_move(sol2, 0, 0, 1);
-bool test3 = !game_won(sol2);
-game_delete(sol);
-game_delete(sol2);
-game_delete(g);
-if (test1 && test2 && test3) {
-  return EXIT_SUCCESS;
-}
-return EXIT_FAILURE;
-}
-
 int test_game_print(void) {
   game g = game_default();
   game_print(g);
