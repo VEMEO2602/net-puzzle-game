@@ -115,6 +115,7 @@ int test_game_get_ajacent_square() {
 }
 
 int test_game_has_half_edge() {
+    //hi
   game new = game_new_empty();
   if (new == NULL) {
     return EXIT_FAILURE;
