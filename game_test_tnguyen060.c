@@ -17,9 +17,28 @@ int test_game_play_move(){
     game_set_piece_orientation(g,0,0,NORTH);
     game_play_move(g,0,0,1);
     direction dir1 = game_get_piece_orientation(g,0,0);
-    game_play_move(g,0,0,-1);
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,2);
     direction dir2 = game_get_piece_orientation(g,0,0);
-    if (dir1 == EAST && dir2 == NORTH){
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,3);
+    direction dir3 = game_get_piece_orientation(g,0,0);
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,4);
+    direction dir4 = game_get_piece_orientation(g,0,0);
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,-1);
+    direction dir5 = game_get_piece_orientation(g,0,0);
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,-2);
+    direction dir6 = game_get_piece_orientation(g,0,0);
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,-3);
+    direction dir7 = game_get_piece_orientation(g,0,0);
+    game_set_piece_orientation(g,0,0,NORTH);
+    game_play_move(g,0,0,-4);
+    direction dir8 = game_get_piece_orientation(g,0,0);
+    if (dir1 == EAST && dir2 == SOUTH && dir3 == WEST && dir4 == NORTH&& dir5 == WEST&& dir6 == SOUTH&& dir7 == EAST&& dir8 == NORTH){
         game_delete(g);
         return EXIT_SUCCESS;
     }
