@@ -25,12 +25,25 @@ int test_game_new_empty() {
       }
     }
   }
+  if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != EMPTY ||
+      game_get_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) !=
+          NORTH) {
+    game_delete(g);
+    return EXIT_FAILURE;
+  }
+  if (game_get_piece_shape(g2, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != EMPTY ||
+      game_get_piece_orientation(g2, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) !=
+          NORTH) {
+    game_delete(g2);
+    return EXIT_FAILURE;
+  }
   if (!game_equal(g, g2, false)) {
     game_delete(g);
     game_delete(g2);
 
     return EXIT_FAILURE;
   }
+
   game_delete(g);
   game_delete(g2);
 
