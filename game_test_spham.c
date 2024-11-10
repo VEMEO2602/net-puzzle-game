@@ -10,21 +10,26 @@ bool test_dummy(){
     return EXIT_SUCCESS;
 }
 
-//done 
 int test_game_new_empty(){
   game g = game_new_empty();
+  game g2 = game_default();
   for (int i=0; i < DEFAULT_SIZE; i++ ){
     for (int j=0; j < DEFAULT_SIZE; j++ ){
+      game_set_piece_shape(g2, i, j, EMPTY);
+      game_set_piece_orientation(g2, i, j, NORTH);
       if(game_get_piece_shape(g,i,j) != EMPTY || game_get_piece_orientation(g,i,j) != NORTH){
         game_delete(g);
         return EXIT_FAILURE;
       }
+
     }
+  }
+  if (!game_equal(g, g2, false)) {
+    game_delete(g);
+    return EXIT_FAILURE;
   }
   game_delete(g);
   return EXIT_SUCCESS;
-  
-  
 }
 
 //kiem tra game moi co dung defaul-size, kiem tra cac shape va orientation co dat dung 
