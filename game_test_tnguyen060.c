@@ -126,6 +126,7 @@ int test_game_shuffle_orientation() {
   if (g1 == NULL || g2 == NULL) {
     return EXIT_FAILURE;
   }
+
   shape shapes_empty[DEFAULT_SIZE * DEFAULT_SIZE] = {
       EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
       EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
@@ -143,21 +144,18 @@ int test_game_shuffle_orientation() {
   if (!g_empty || !g_non_empty) {
     return EXIT_FAILURE;
   }
+
   game_shuffle_orientation(g2);
   int test1 = !check_pieces(g1, g2);
   game_shuffle_orientation(g2);
   int test2 = !check_pieces(g1, g2);
-  game_shuffle_orientation(g2);
-  int test3 = !check_pieces(g1, g2);
-  game_shuffle_orientation(g2);
-  int test4 = !check_pieces(g1, g2);
+
   game_delete(g1);
   game_delete(g2);
-  if (test1 || test2 || test3 || test4) {
-    return EXIT_SUCCESS;
-  }
+  game_delete(g_empty);
+  game_delete(g_non_empty);
 
-  return EXIT_FAILURE;
+  return (test1 && test2) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 int test_game_won() {
