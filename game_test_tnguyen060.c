@@ -120,6 +120,7 @@ int check_pieces(game g1, game g2) {
   }
   return EXIT_FAILURE;
 }
+
 int test_game_shuffle_orientation() {
   game g1 = game_default();
   game g2 = game_copy(g1);
@@ -145,13 +146,34 @@ int test_game_shuffle_orientation() {
     return EXIT_FAILURE;
   }
 
+  // Shuffle orientations of g2 and check if it differs from g1
   game_shuffle_orientation(g2);
   int test1 = !check_pieces(g1, g2);
+  if (!test1) {
+    game_delete(g1);
+    game_delete(g2);
+    game_delete(g_empty);
+    game_delete(g_non_empty);
+    return EXIT_FAILURE;
+  }
+
+  // Shuffle orientations of g2 again and check if it differs from the previous
+  // state
+  game g3 = game_copy(g2);
   game_shuffle_orientation(g2);
   int test2 = !check_pieces(g1, g2);
+  if (!test2) {
+    game_delete(g1);
+    game_delete(g2);
+    game_delete(g3);
+    game_delete(g_empty);
+    game_delete(g_non_empty);
+    return EXIT_FAILURE;
+  }
 
   game_delete(g1);
   game_delete(g2);
+  game_delete(g3);
   game_delete(g_empty);
   game_delete(g_non_empty);
 
