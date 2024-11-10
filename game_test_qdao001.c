@@ -115,7 +115,7 @@ int test_game_get_ajacent_square() {
 }
 
 int test_game_has_half_edge() {
-    //hi
+  // hi
   game new = game_new_empty();
   if (new == NULL) {
     return EXIT_FAILURE;
@@ -220,9 +220,6 @@ int test_game_check_edge() {
 int test_game_is_well_paired() {
   game def = game_default();
   game def_solve = game_default_solution();
-  if (def == NULL || def_solve == NULL) {
-    return EXIT_FAILURE;
-  }
   bool ok1 = game_is_well_paired(def_solve);
   bool ok2 = !game_is_well_paired(def);
 
@@ -231,9 +228,15 @@ int test_game_is_well_paired() {
   game_set_piece_orientation(def_solve, 0, 0, SOUTH);
 
   bool ok3 = game_is_well_paired(def_solve);
+
+  game_set_piece_orientation(def_solve, 2, 4, NORTH);
+  bool ok4 = game_is_well_paired(def_solve);
+
+  game_set_piece_orientation(def_solve, 2, 2, WEST);
+  bool ok5 = !game_is_well_paired(def_solve);
   game_delete(def);
   game_delete(def_solve);
-  if (ok1 && ok2 && ok3) {
+  if (ok1 && ok2 && ok3 && ok4 && ok5) {
     return EXIT_SUCCESS;
   }
   return EXIT_FAILURE;
