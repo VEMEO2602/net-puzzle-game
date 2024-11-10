@@ -126,6 +126,23 @@ int test_game_shuffle_orientation() {
   if (g1 == NULL || g2 == NULL) {
     return EXIT_FAILURE;
   }
+  shape shapes_empty[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY};
+
+  direction orientations_empty[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
+
+  game g_empty = game_new(shapes_empty, orientations_empty);
+  game g_non_empty = game_new_empty();
+  game_shuffle_orientation(g_empty);
+  game_shuffle_orientation(g_non_empty);
+  if (!g_empty || !g_non_empty) {
+    return EXIT_FAILURE;
+  }
   game_shuffle_orientation(g2);
   int test1 = !check_pieces(g1, g2);
   game_shuffle_orientation(g2);
@@ -157,11 +174,9 @@ int test_game_won() {
   game g_empty = game_new(shapes_empty, orientations_empty);
   game g_non_empty = game_new_empty();
   if (!g_empty || !g_non_empty) {
-    fprintf(stderr, "Error: g_empty and g_non_empty == NULL.\n");
     return EXIT_FAILURE;
   }
   if (!game_won(g_empty) || !game_won(g_non_empty)) {
-    fprintf(stderr, "Error: g_empty and g_non_empty should be winning.\n");
     return EXIT_FAILURE;
   }
 
@@ -179,11 +194,9 @@ int test_game_won() {
   game g_won = game_default_solution();
 
   if (!g_won || !g_new_won) {
-    fprintf(stderr, "Error: g_won or g_new_won == NULL.\n");
     return EXIT_FAILURE;
   }
   if (!game_won(g_won) || !game_won(g_new_won)) {
-    fprintf(stderr, "game_won does not work with g_won");
     game_delete(g_won);
     game_delete(g_new_won);
     return EXIT_FAILURE;
@@ -203,11 +216,9 @@ int test_game_won() {
   game g_default = game_default();
 
   if (!g_default || !g_new_default) {
-    fprintf(stderr, "Error: g_default or g_new_default == NULL.\n");
     return EXIT_FAILURE;
   }
   if (game_won(g_default) || game_won(g_new_default)) {
-    fprintf(stderr, "game_won works incorrectly with g_default");
     game_delete(g_default);
     game_delete(g_new_default);
     return EXIT_FAILURE;
