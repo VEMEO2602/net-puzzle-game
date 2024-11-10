@@ -12,6 +12,9 @@ int test_dummy() { return EXIT_SUCCESS; }
 // check so negative
 int test_game_play_move() {
   game g = game_default();
+  if (g == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_orientation(g, 0, 0, NORTH);
   game_play_move(g, 0, 0, 1);
   direction dir1 = game_get_piece_orientation(g, 0, 0);
@@ -46,6 +49,9 @@ int test_game_play_move() {
 
 int test_game_get_piece_shape() {
   game g = game_default();
+  if (g == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_shape(g, 0, 0, ENDPOINT);
   game_set_piece_shape(g, 0, 1, SEGMENT);
   game_set_piece_shape(g, 1, 0, TEE);
@@ -64,6 +70,9 @@ int test_game_get_piece_shape() {
 
 int test_game_get_piece_orientation() {
   game g = game_default();
+  if (g == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_orientation(g, 0, 0, NORTH);
   game_set_piece_orientation(g, 0, 1, EAST);
   game_set_piece_orientation(g, 1, 0, SOUTH);
@@ -82,6 +91,9 @@ int test_game_get_piece_orientation() {
 
 int test_game_reset_orientation() {
   game g = game_default();
+  if (g == NULL) {
+    return EXIT_FAILURE;
+  }
   game_reset_orientation(g);
   direction ori;
   for (int i = 0; i < DEFAULT_SIZE; i++) {
@@ -111,6 +123,9 @@ int check_pieces(game g1, game g2) {
 int test_game_shuffle_orientation() {
   game g1 = game_default();
   game g2 = game_copy(g1);
+  if (g1 == NULL || g2 == NULL) {
+    return EXIT_FAILURE;
+  }
   game_shuffle_orientation(g2);
   int test1 = !check_pieces(g1, g2);
   game_shuffle_orientation(g2);
@@ -138,8 +153,13 @@ int test_game_won() {
       {EAST, NORTH, WEST, NORTH, NORTH}};
 
   game sol = game_default_solution();
-  bool test1 = game_won(sol);
+  game sol2 = game_default_solution();
   game g = game_default();
+  if (g == NULL || sol == NULL || sol2 == NULL) {
+    return EXIT_FAILURE;
+  }
+
+  bool test1 = game_won(sol);
   bool test2 = !game_won(g);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
@@ -151,7 +171,7 @@ int test_game_won() {
       }
     }
   }
-  game sol2 = game_default_solution();
+
   game_play_move(sol2, 0, 0, 1);
   bool test3 = !game_won(sol2);
   game_delete(sol);
@@ -175,7 +195,7 @@ int test_game_print(void) {
 }
 
 int main(int argcount, char *argv[]) {
-  int test;
+  int test = EXIT_SUCCESS;
   if (argcount == 2) {
     if (strcmp(argv[1], "dummy") == 0) {
       test = test_dummy();

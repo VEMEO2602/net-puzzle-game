@@ -10,6 +10,9 @@ bool test_dummy() { return EXIT_SUCCESS; }
 int test_game_new_empty() {
   game g = game_new_empty();
   game g2 = game_default();
+  if (g == NULL || g2 == NULL) {
+    return EXIT_FAILURE;
+  }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_shape(g2, i, j, EMPTY);
@@ -17,15 +20,20 @@ int test_game_new_empty() {
       if (game_get_piece_shape(g, i, j) != EMPTY ||
           game_get_piece_orientation(g, i, j) != NORTH) {
         game_delete(g);
+        game_delete(g2);
         return EXIT_FAILURE;
       }
     }
   }
   if (!game_equal(g, g2, false)) {
     game_delete(g);
+    game_delete(g2);
+
     return EXIT_FAILURE;
   }
   game_delete(g);
+  game_delete(g2);
+
   return EXIT_SUCCESS;
 }
 
@@ -41,6 +49,9 @@ int test_game_new() {
   }
   game g1 = game_new(shap, dir);
   game g2 = game_new_empty();
+  if (g1 == NULL || g2 == NULL) {
+    return EXIT_FAILURE;
+  }
 
   if (game_equal(g1, g2, true) == false) {
     game_delete(g1);
@@ -56,6 +67,9 @@ int test_game_new() {
 int test_game_copy() {
   game g = game_default();
   game p = game_copy(g);
+  if (g == NULL || p == NULL) {
+    return EXIT_FAILURE;
+  }
   if (game_equal(g, p, true) == false) {
     game_delete(g);
     game_delete(p);
@@ -72,7 +86,9 @@ int test_game_equal() {
   game g2 = game_default();
   game g3 = game_default_solution();
   game g4 = game_default_solution();
-
+  if (g1 == NULL || g2 == NULL || g3 == NULL || g4 == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_orientation(g4, 2, 4, NORTH);
   if (!game_equal(g1, g2, false) || game_equal(g3, g4, false)) {
     game_delete(g1);
@@ -99,6 +115,9 @@ int test_game_equal() {
 
 int test_game_delete() {
   game g = game_default();
+  if (g == NULL) {
+    return EXIT_FAILURE;
+  }
   game_delete(g);
   return EXIT_SUCCESS;
 }
@@ -106,6 +125,9 @@ int test_game_delete() {
 int test_game_set_piece_shape() {
   game g = game_default();
   game g1 = game_new_empty();
+  if (g == NULL || g1 == NULL) {
+    return EXIT_FAILURE;
+  }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_shape(g, i, j, EMPTY);
@@ -123,6 +145,9 @@ int test_game_set_piece_shape() {
 
 int test_game_set_piece_orientation() {
   game g = game_new_empty();
+  if (g == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_orientation(g, 0, 0, SOUTH);
   game_set_piece_orientation(g, 0, 1, EAST);
   if (game_get_piece_orientation(g, 0, 0) == SOUTH &&
@@ -136,7 +161,7 @@ int test_game_set_piece_orientation() {
 }
 
 int main(int argcount, char *argv[]) {
-  int test;
+  int test = EXIT_SUCCESS;
   if (argcount == 2) {
     if (strcmp(argv[1], "dummy") == 0) {
       test = test_dummy();

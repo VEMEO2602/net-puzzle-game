@@ -73,6 +73,9 @@ int test_game_default_solution() {
 
 int test_game_get_ajacent_square() {
   game new = game_default();
+  if (new == NULL) {
+    return EXIT_FAILURE;
+  }
   uint i_next;
   uint j_next;
   uint *pi_next = &i_next;
@@ -113,6 +116,9 @@ int test_game_get_ajacent_square() {
 
 int test_game_has_half_edge() {
   game new = game_new_empty();
+  if (new == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_shape(new, 0, 0, ENDPOINT);
   game_set_piece_orientation(new, 0, 0, NORTH);
 
@@ -153,7 +159,9 @@ int test_game_has_half_edge() {
 
 int test_game_check_edge() {
   game new = game_new_empty();
-
+  if (new == NULL) {
+    return EXIT_FAILURE;
+  }
   game_set_piece_shape(new, 1, 1, ENDPOINT);
   game_set_piece_orientation(new, 1, 1, NORTH);
 
@@ -211,6 +219,9 @@ int test_game_check_edge() {
 int test_game_is_well_paired() {
   game def = game_default();
   game def_solve = game_default_solution();
+  if (def == NULL || def_solve == NULL) {
+    return EXIT_FAILURE;
+  }
   bool ok1 = game_is_well_paired(def_solve);
   bool ok2 = !game_is_well_paired(def);
 
@@ -232,7 +243,9 @@ int test_game_is_connected() {
   game new = game_new_empty();
   game solve = game_default_solution();
   game def = game_default();
-
+  if (def == NULL || new == NULL || solve == NULL) {
+    return EXIT_FAILURE;
+  }
   shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE] = {
       {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT},
       {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT},

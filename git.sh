@@ -1,4 +1,4 @@
 git add .
-git commit -m "A commit message"
-git push 
+git commit -m "$1"
+git push
 git rev-parse HEAD
