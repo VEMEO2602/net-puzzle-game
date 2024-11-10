@@ -220,6 +220,8 @@ int test_game_check_edge() {
 int test_game_is_well_paired() {
   game def = game_default();
   game def_solve = game_default_solution();
+  game emp = game_new_empty();
+
   bool ok1 = game_is_well_paired(def_solve);
   bool ok2 = !game_is_well_paired(def);
 
@@ -234,9 +236,25 @@ int test_game_is_well_paired() {
 
   game_set_piece_orientation(def_solve, 2, 2, WEST);
   bool ok5 = !game_is_well_paired(def_solve);
+
+  game_set_piece_shape(emp, 0, 0, ENDPOINT);
+  game_set_piece_shape(emp, 0, 4, ENDPOINT);
+  game_set_piece_orientation(emp, 0, 0, WEST);
+  game_set_piece_orientation(emp, 0, 4, EAST);
+
+  bool ok6 = !game_is_well_paired(emp);
+
+  game_set_piece_shape(emp, 0, 4, EMPTY);
+  game_set_piece_shape(emp, 0, 1, ENDPOINT);
+  game_set_piece_orientation(emp, 0, 1, WEST);
+  game_set_piece_orientation(emp, 0, 0, SOUTH);
+
+  bool ok7 = !game_is_well_paired(emp);
+
+  game_delete(emp);
   game_delete(def);
   game_delete(def_solve);
-  if (ok1 && ok2 && ok3 && ok4 && ok5) {
+  if (ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7) {
     return EXIT_SUCCESS;
   }
   return EXIT_FAILURE;
