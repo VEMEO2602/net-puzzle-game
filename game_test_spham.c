@@ -10,6 +10,10 @@ bool test_dummy() { return EXIT_SUCCESS; }
 int test_game_new_empty() {
   game g = game_new_empty();
   game g2 = game_default();
+  uint i_next;
+  uint j_next;
+  uint *pi_next = &i_next;
+  uint *pj_next = &j_next;
   if (g == NULL || g2 == NULL) {
     return EXIT_FAILURE;
   }
@@ -25,16 +29,12 @@ int test_game_new_empty() {
       }
     }
   }
-  if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != EMPTY ||
-      game_get_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) !=
-          NORTH) {
-    game_delete(g);
-    return EXIT_FAILURE;
-  }
-  if (game_get_piece_shape(g2, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != EMPTY ||
-      game_get_piece_orientation(g2, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) !=
-          NORTH) {
-    game_delete(g2);
+  bool check = game_get_ajacent_square(g, 4, 4, EAST, pi_next, pj_next);
+  bool check1 = game_get_ajacent_square(g, 0, 0, WEST, pi_next, pj_next);
+  bool check2 = game_get_ajacent_square(g, 4, 0, SOUTH, pi_next, pj_next);
+  bool check3 = game_get_ajacent_square(g, 0, 4, NORTH, pi_next, pj_next);
+
+  if (check == true || check1 == true || check2 == true || check3 == true) {
     return EXIT_FAILURE;
   }
   if (!game_equal(g, g2, false)) {
