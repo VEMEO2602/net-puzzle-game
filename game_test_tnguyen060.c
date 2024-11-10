@@ -129,9 +129,14 @@ int test_game_won(){
   bool test1 = game_won(sol);
   game g = game_default();
   bool test2 = !game_won(g);
+
+  game sol2 = game_default_solution();
+  game_play_move(sol2, 0, 0, 1);
+  bool test3 = !game_won(sol2);
   game_delete(sol);
+  game_delete(sol2);
   game_delete(g);
-  if(test1 && test2){
+  if(test1 && test2&& test3&& test2) {
     return EXIT_SUCCESS;
   }
   return EXIT_FAILURE;
