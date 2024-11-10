@@ -43,14 +43,13 @@ int test_game_default_solution() {
   if (g == NULL || g1 == NULL) {
     return EXIT_FAILURE;
   }
-  // haha
-  /*shape
-     default_shape[DEFAULT_SIZE][DEFAULT_SIZE]={{CORNER,ENDPOINT,ENDPOINT,CORNER,ENDPOINT},
-                                                  {TEE,TEE,TEE,TEE,TEE},
-                                                  {ENDPOINT,ENDPOINT,TEE,ENDPOINT,SEGMENT},
-                                                  {ENDPOINT,TEE,TEE,CORNER,SEGMENT},
-                                                  {ENDPOINT,TEE,ENDPOINT,ENDPOINT,ENDPOINT}
-                                                  };*/
+  // shape
+  // default_shape[DEFAULT_SIZE][DEFAULT_SIZE]={{CORNER,ENDPOINT,ENDPOINT,CORNER,ENDPOINT},
+  //                                                 {TEE,TEE,TEE,TEE,TEE},
+  //                                                 {ENDPOINT,ENDPOINT,TEE,ENDPOINT,SEGMENT},
+  //                                                 {ENDPOINT,TEE,TEE,CORNER,SEGMENT},
+  //                                                 {ENDPOINT,TEE,ENDPOINT,ENDPOINT,ENDPOINT}
+  //                                                 };
 
   direction dir[DEFAULT_SIZE][DEFAULT_SIZE] = {
       {EAST, WEST, EAST, SOUTH, SOUTH},
@@ -209,7 +208,7 @@ int test_game_check_edge() {
   return EXIT_FAILURE;
 }
 
-int test_game_is_well_pair() {
+int test_game_is_well_paired() {
   game def = game_default();
   game def_solve = game_default_solution();
   bool ok1 = game_is_well_paired(def_solve);
@@ -269,7 +268,7 @@ int test_game_is_connected() {
 }
 
 int main(int argc, char *argv[]) {
-  int test;
+  int test = EXIT_SUCCESS;
   if (argc == 2) {
     if (strcmp(argv[1], "dummy") == 0) {
       test = test_dummy();
@@ -283,8 +282,8 @@ int main(int argc, char *argv[]) {
       test = test_game_has_half_edge();
     } else if (strcmp(argv[1], "game_check_edge") == 0) {
       test = test_game_check_edge();
-    } else if (strcmp(argv[1], "game_is_well_pair") == 0) {
-      test = test_game_is_well_pair();
+    } else if (strcmp(argv[1], "game_is_well_paired") == 0) {
+      test = test_game_is_well_paired();
     } else if (strcmp(argv[1], "game_is_connected") == 0) {
       test = test_game_is_connected();
     } else {

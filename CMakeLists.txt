@@ -46,5 +46,5 @@ add_test(test_qdao001_test_game_default_solution ./game_test_qdao001 game_defaul
 add_test(test_qdao001_test_game_get_ajacent_square ./game_test_qdao001 game_get_ajacent_square)
 add_test(test_qdao001_test_game_has_half_edge ./game_test_qdao001 game_has_half_edge)
 add_test(test_qdao001_test_game_check_edge ./game_test_qdao001 game_check_edge)
-add_test(test_qdao001_test_game_is_well_pair ./game_test_qdao001 game_is_well_pair)
+add_test(test_qdao001_test_game_is_well_paired ./game_test_qdao001 game_is_well_paired)
 add_test(test_qdao001_test_game_is_connected ./game_test_qdao001 game_is_connected)
