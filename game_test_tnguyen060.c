@@ -145,44 +145,82 @@ int test_game_shuffle_orientation() {
 
 int test_game_won() {
 
-  direction dir[DEFAULT_SIZE][DEFAULT_SIZE] = {
-      {EAST, WEST, EAST, SOUTH, SOUTH},
-      {EAST, SOUTH, SOUTH, NORTH, WEST},
-      {NORTH, NORTH, EAST, WEST, SOUTH},
-      {EAST, SOUTH, NORTH, SOUTH, NORTH},
-      {EAST, NORTH, WEST, NORTH, NORTH}};
+  shape shapes_empty[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY};
 
-  game sol = game_default_solution();
-  game sol2 = game_default_solution();
-  game g = game_default();
-  if (g == NULL || sol == NULL || sol2 == NULL) {
+  direction orientations_empty[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH
+
+  };
+  game g_empty = game_new(shapes_empty, orientations_empty);
+  game g_nempty = game_new_empty();
+  if (!g_empty || !g_nempty) {
+    fprintf(stderr, "Error: g_empty and g_new_empty == NULL.\n");
+    return EXIT_FAILURE;
+  }
+  if (!game_won(g_empty) || !game_won(g_nempty)) { //
+    fprintf(stderr, "Error: g_empty and game_nempty should be winning.\n");
     return EXIT_FAILURE;
   }
 
-  bool test1 = game_won(sol);
-  bool test2 = !game_won(g);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      if ((game_get_piece_shape(sol, i, j) != game_get_piece_shape(g, i, j)) ||
-          (dir[i][j] != game_get_piece_orientation(sol, i, j))) {
-        game_delete(sol);
-        game_delete(g);
-        return EXIT_FAILURE;
-      }
-    }
+  shape shapes_sol[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
+      TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
+      SEGMENT, ENDPOINT, TEE,      TEE,      CORNER,   SEGMENT, ENDPOINT,
+      TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+  direction directions_sol[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      EAST,  WEST,  EAST,  SOUTH, SOUTH, EAST,  SOUTH, SOUTH, NORTH,
+      WEST,  NORTH, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH, NORTH,
+      SOUTH, NORTH, EAST,  NORTH, WEST,  NORTH, NORTH};
+
+  game g_new_won = game_new(shapes_sol, directions_sol);
+  game g_won = game_default_solution();
+
+  if (!g_won || !g_new_won) {
+    fprintf(stderr, "Error: g_won or g_new_wwon== NULL.\n");
+    return EXIT_FAILURE;
+  }
+  if (!game_won(g_won) || !game_won(g_new_won)) {
+    fprintf(stderr, "game_won fonctionne pas en g_won");
+    game_delete(g_won);
+    game_delete(g_new_won);
+    return EXIT_FAILURE;
   }
 
-  game_play_move(sol2, 0, 0, 1);
-  bool test3 = !game_won(sol2);
-  game_delete(sol);
-  game_delete(sol2);
-  game_delete(g);
-  if (test1 && test2 && test3) {
-    return EXIT_SUCCESS;
+  shape shapes_default[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
+      TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
+      SEGMENT, ENDPOINT, TEE,      TEE,      CORNER,   SEGMENT, ENDPOINT,
+      TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+
+  direction directions_default[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      WEST, NORTH, WEST,  NORTH, SOUTH, SOUTH, WEST,  NORTH, EAST,
+      EAST, EAST,  NORTH, WEST,  WEST,  EAST,  SOUTH, SOUTH, NORTH,
+      WEST, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH};
+  game g_new_default = game_new(shapes_default, directions_default);
+  game g_default = game_default();
+
+  if (!g_default || !g_new_default) {
+    fprintf(stderr, "Error: g == NULL.\n");
+    return EXIT_FAILURE;
   }
-  return EXIT_FAILURE;
+  if (game_won(g_default) || game_won(g_new_default)) {
+    fprintf(stderr, "game_won fonctionne avec g_default");
+    game_delete(g_default);
+    game_delete(g_new_default);
+    return EXIT_FAILURE;
+  }
+  game_delete(g_new_won);
+  game_delete(g_won);
+  game_delete(g_new_default);
+  game_delete(g_default);
+
+  return EXIT_SUCCESS;
 }
-
 int test_game_print(void) {
   game g = game_default();
   game_print(g);
