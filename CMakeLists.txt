@@ -12,6 +12,7 @@ add_executable(game_test_qdao001 game_test_qdao001.c)
 add_executable(game_test_tnguyen060 game_test_tnguyen060.c)
 add_executable(game_test_spham game_test_spham.c)
 
+add_library(game game.c game_aux.c)
 
 target_link_libraries(game_text game)
 target_link_libraries(game_test_tnguyen060 game)
