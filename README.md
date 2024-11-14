@@ -147,4 +147,10 @@ int* copyArray(int size, int * array)
 * <https://en.wikipedia.org/wiki/net>
 * <https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html>
 
+
+On est un equipe de 3 mecs 
+Dao Quang Bach
+Nguyen Thanh Trung
+Pham Sy Phuc
+
 ---
