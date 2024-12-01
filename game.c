@@ -115,6 +115,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation){
 }
 
 /**
+change
  * @brief Deletes the game and frees the allocated memory.
  * @param g the game to delete
  * @pre @p g must be a valid pointer toward a game structure.
