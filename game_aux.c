@@ -17,19 +17,16 @@
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
  **/
-void game_print(cgame g){
-    return;
-}
+void game_print(cgame g) { return; }
 
 /**
  * @brief Creates the default game.
  * @details See the description of the default game in @ref index.
  * @return the created game
  **/
-game game_default(void){
-    game g = game_new_empty();
-    return g;
-
+game game_default(void) {
+  game g = game_new_empty();
+  return g;
 }
 
 /**
@@ -37,10 +34,9 @@ game game_default(void){
  * @details See the description of the default game in @ref index.
  * @return the created game
  **/
-game game_default_solution(void){
-    game g = game_new_empty();
-    return g;
-
+game game_default_solution(void) {
+  game g = game_new_empty();
+  return g;
 }
 
 /**
@@ -56,8 +52,9 @@ game game_default_solution(void){
  * @pre @p j < game width
  * @return true if the adjacent square is inside the grid, false otherwise
  */
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,uint* pi_next, uint* pj_next){
-    return true;
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
+                             uint *pi_next, uint *pj_next) {
+  return true;
 }
 
 /**
@@ -72,9 +69,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,uint* pi_next,
  * @return true if the piece has a half-edge in the given direction, false
  * otherwise
  */
-bool game_has_half_edge(cgame g, uint i, uint j, direction d){
-    return true;
-}
+bool game_has_half_edge(cgame g, uint i, uint j, direction d) { return true; }
 
 /**
  * @brief Edge status enumeration.
@@ -98,9 +93,7 @@ typedef enum {
  * @pre @p j < game width
  * @return the status of the edge
  */
-edge_status game_check_edge(cgame g, uint i, uint j, direction d){
-    return 0;
-}
+edge_status game_check_edge(cgame g, uint i, uint j, direction d) { return 0; }
 
 /**
  * @brief Checks if the game is well paired.
@@ -110,9 +103,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d){
  * @pre @p g must be a valid pointer toward a game structure.
  * @return true if the game is well paired, false otherwise
  */
-bool game_is_well_paired(cgame g){
-    return true;
-}
+bool game_is_well_paired(cgame g) { return true; }
 
 /**
  * @brief Checks if the game is connected.
@@ -122,8 +113,6 @@ bool game_is_well_paired(cgame g){
  * @pre @p g must be a valid pointer toward a game structure.
  * @return true if the game is connected, false otherwise
  */
-bool game_is_connected(cgame g){
-    return true;
-}
+bool game_is_connected(cgame g) { return true; }
 
-#endif  // __GAME_AUX_H__
+#endif // __GAME_AUX_H__

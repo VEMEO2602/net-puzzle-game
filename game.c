@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 /**
  * @brief Standard unsigned integer type.
  **/
@@ -49,14 +48,14 @@ typedef enum {
 /**
  * @brief The structure pointer that stores the game state.
  **/
-typedef struct game_s* game;
+typedef struct game_s *game;
 
 /**
  * @brief The structure constant pointer that stores the game state.
  * @details That means that it is not possible to modify the game using this
  * pointer.
  **/
-typedef const struct game_s* cgame;
+typedef const struct game_s *cgame;
 
 /**
  * @brief Creates a new empty game with defaut size.
@@ -64,10 +63,9 @@ typedef const struct game_s* cgame;
  * orientation.
  * @return the created game
  **/
-game game_new_empty(void){
-    game g = malloc(sizeof(game)); 
-    return g;
-
+game game_new_empty(void) {
+  game g = malloc(sizeof(game));
+  return g;
 }
 
 /**
@@ -83,10 +81,9 @@ game game_new_empty(void){
  * NULL.
  * @return the created game
  **/
-game game_new(shape* shapes, direction* orientations){
-    game g = malloc(sizeof(game)); 
-    return g;
-
+game game_new(shape *shapes, direction *orientations) {
+  game g = malloc(sizeof(game));
+  return g;
 }
 
 /**
@@ -95,10 +92,9 @@ game game_new(shape* shapes, direction* orientations){
  * @return the copy of the game
  * @pre @p g must be a valid pointer toward a game structure.
  **/
-game game_copy(cgame g){
-    game g1 = malloc(sizeof(game)); 
-    return g1;
-
+game game_copy(cgame g) {
+  game g1 = malloc(sizeof(game));
+  return g1;
 }
 
 /**
@@ -110,9 +106,7 @@ game game_copy(cgame g){
  * @pre @p g1 must be a valid pointer toward a game structure.
  * @pre @p g2 must be a valid pointer toward a game structure.
  **/
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation){
-    return true;
-}
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { return true; }
 
 /**
 change
@@ -120,9 +114,7 @@ change
  * @param g the game to delete
  * @pre @p g must be a valid pointer toward a game structure.
  **/
-void game_delete(game g){
-    return;
-}
+void game_delete(game g) { return; }
 
 /**
  * @brief Sets the piece shape in a given square.
@@ -136,9 +128,7 @@ void game_delete(game g){
  * @pre @p i < game height
  * @pre @p j < game width
  **/
-void game_set_piece_shape(game g, uint i, uint j, shape s){
-    return;
-}
+void game_set_piece_shape(game g, uint i, uint j, shape s) { return; }
 
 /**
  * @brief Sets the piece orientation in a given square.
@@ -152,9 +142,7 @@ void game_set_piece_shape(game g, uint i, uint j, shape s){
  * @pre @p i < game height
  * @pre @p j < game width
  **/
-void game_set_piece_orientation(game g, uint i, uint j, direction o){
-    return;
-}
+void game_set_piece_orientation(game g, uint i, uint j, direction o) { return; }
 
 /**
  * @brief Gets the piece shape in a given square.
@@ -166,9 +154,7 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o){
  * @pre @p j < game width
  * @return the piece shape
  **/
-shape game_get_piece_shape(cgame g, uint i, uint j){
-    return EMPTY;
-}
+shape game_get_piece_shape(cgame g, uint i, uint j) { return EMPTY; }
 
 /**
  * @brief Gets the piece orientation in a given square.
@@ -180,9 +166,7 @@ shape game_get_piece_shape(cgame g, uint i, uint j){
  * @pre @p j < game width
  * @return the piece orientation
  **/
-direction game_get_piece_orientation(cgame g, uint i, uint j){
-    return NORTH;
-}
+direction game_get_piece_orientation(cgame g, uint i, uint j) { return NORTH; }
 
 /**
  * @brief Plays a move in a given square.
@@ -196,9 +180,7 @@ direction game_get_piece_orientation(cgame g, uint i, uint j){
  * @pre @p i < game height
  * @pre @p j < game width
  **/
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
-    return;
-}
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) { return; }
 
 /**
  * @brief Checks if the game is won.
@@ -209,26 +191,20 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns){
  * @pre @p g must be a valid pointer toward a game structure.
  * @return true if the game is won, false otherwise
  **/
-bool game_won(cgame g){
-    return true;
-}
+bool game_won(cgame g) { return true; }
 
 /**
  * @brief Resets all the piece orientations to the north.
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
  **/
-void game_reset_orientation(game g){
-    return;
-}
+void game_reset_orientation(game g) { return; }
 
 /**
  * @brief Shuffles all the piece orientations.
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
  */
-void game_shuffle_orientation(game g){
-    return;
-}
+void game_shuffle_orientation(game g) { return; }
 
-#endif  // __GAME_H__
+#endif // __GAME_H__
