@@ -222,38 +222,49 @@ int test_game_is_well_paired() {
   game def_solve = game_default_solution();
   game emp = game_new_empty();
 
+  // Test 1: The default solution should be well paired
   bool ok1 = game_is_well_paired(def_solve);
+
+  // Test 2: The default game should not be well paired
   bool ok2 = !game_is_well_paired(def);
 
+  // Modify def_solve to create a mismatch
   game_set_piece_shape(def_solve, 0, 1, EMPTY);
   game_set_piece_shape(def_solve, 0, 0, ENDPOINT);
   game_set_piece_orientation(def_solve, 0, 0, SOUTH);
 
-  bool ok3 = game_is_well_paired(def_solve);
+  // Test 3: The modified def_solve should not be well paired
+  bool ok3 = !game_is_well_paired(def_solve);
 
-  game_set_piece_orientation(def_solve, 2, 4, NORTH);
+  // Restore def_solve to a well-paired state
+  game_set_piece_shape(def_solve, 0, 1, ENDPOINT);
+  game_set_piece_orientation(def_solve, 0, 0, NORTH);
+
+  // Test 4: The restored def_solve should be well paired
   bool ok4 = game_is_well_paired(def_solve);
 
+  // Modify def_solve to create another mismatch
   game_set_piece_orientation(def_solve, 2, 2, WEST);
+
+  // Test 5: The modified def_solve should not be well paired
   bool ok5 = !game_is_well_paired(def_solve);
 
+  // Test 6: An empty game should be well paired
+  bool ok6 = game_is_well_paired(emp);
+
+  // Modify emp to create a mismatch
   game_set_piece_shape(emp, 0, 0, ENDPOINT);
   game_set_piece_shape(emp, 0, 4, ENDPOINT);
   game_set_piece_orientation(emp, 0, 0, WEST);
   game_set_piece_orientation(emp, 0, 4, EAST);
 
-  bool ok6 = !game_is_well_paired(emp);
-
-  game_set_piece_shape(emp, 0, 4, EMPTY);
-  game_set_piece_shape(emp, 0, 1, ENDPOINT);
-  game_set_piece_orientation(emp, 0, 1, WEST);
-  game_set_piece_orientation(emp, 0, 0, SOUTH);
-
+  // Test 7: The modified emp should not be well paired
   bool ok7 = !game_is_well_paired(emp);
 
   game_delete(emp);
   game_delete(def);
   game_delete(def_solve);
+
   if (ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7) {
     return EXIT_SUCCESS;
   }

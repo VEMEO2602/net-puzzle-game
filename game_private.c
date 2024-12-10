@@ -5,37 +5,20 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-/* ************************************************************************** */
-/*                             STACK ROUTINES                                 */
-/* ************************************************************************** */
+bool _stack_is_empty(queue *stack) { return queue_is_empty(stack); }
 
-void _stack_push_move(queue *q, move m) {
-  assert(q);
-  move *pm = malloc(sizeof(move));
-  assert(pm);
-  *pm = m;
-  queue_push_head(q, pm);
+move _stack_pop_move(queue *stack) {
+  move *m = queue_pop_head(stack);
+  move result = *m;
+  free(m);
+  return result;
 }
 
-/* ************************************************************************** */
-
-move _stack_pop_move(queue *q) {
-  assert(q);
-  move *pm = queue_pop_head(q);
-  assert(pm);
-  move m = *pm;
-  free(pm);
-  return m;
+void _stack_push_move(queue *stack, move m) {
+  move *new_move = (move *)malloc(sizeof(move));
+  *new_move = m;
+  queue_push_head(stack, new_move);
 }
-
-/* ************************************************************************** */
-
-bool _stack_is_empty(queue *q) {
-  assert(q);
-  return queue_is_empty(q);
-}
-
-/* ************************************************************************** */
 
 void _stack_clear(queue *q) {
   assert(q);

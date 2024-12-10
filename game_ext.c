@@ -35,9 +35,16 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   g->width = nb_cols;
   g->wrapping = wrapping;
   g->shape = (shape *)calloc(g->height * g->width, sizeof(shape));
+  if (g->shape == NULL) {
+    free(g);
+    return NULL;
+  }
   g->direction = (direction *)calloc(g->height * g->width, sizeof(direction));
-  assert(g->shape);
-  assert(g->direction);
+  if (g->direction == NULL) {
+    free(g->shape);
+    free(g);
+    return NULL;
+  }
 
   // Initialize all shapes to EMPTY and directions to NORTH
   for (uint i = 0; i < g->height; i++) {
@@ -49,9 +56,20 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
   // Initialize history
   g->undo_stack = queue_new();
-  assert(g->undo_stack);
+  if (g->undo_stack == NULL) {
+    free(g->shape);
+    free(g->direction);
+    free(g);
+    return NULL;
+  }
   g->redo_stack = queue_new();
-  assert(g->redo_stack);
+  if (g->redo_stack == NULL) {
+    queue_free(g->undo_stack);
+    free(g->shape);
+    free(g->direction);
+    free(g);
+    return NULL;
+  }
 
   return g;
 }
