@@ -1,210 +1,177 @@
-/**
- * @file game.h
- * @brief Basic Game Functions.
- * @details See @ref index for further details.
- * @copyright University of Bordeaux. All rights reserved, 2024.
- **/
-
-#ifndef __GAME_H__
-#define __GAME_H__
-
+#include "game.h"
+#include "game_aux.h"
+#include "game_struct.h"
+#include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-/**
- * @brief Standard unsigned integer type.
- **/
-typedef unsigned int uint;
-
-/**
- * @brief Size of the default game grid.
- **/
-#define DEFAULT_SIZE 5
-
-/**
- * @brief The different piece shapes in the game.
- **/
-typedef enum {
-  EMPTY = 0, /**< empty shape ' ' */
-  ENDPOINT,  /**< endpoint shape '^' */
-  SEGMENT,   /**< segment shape '|' */
-  CORNER,    /**< corner shape '└' */
-  TEE,       /**< tee shape '┴' */
-  NB_SHAPES  /**< nb of shapes */
-} shape;
-
-/**
- * @brief The four cardinal directions.
- **/
-typedef enum {
-  NORTH = 0, /**< north */
-  EAST,      /**< east */
-  SOUTH,     /**< south */
-  WEST,      /**< west */
-  NB_DIRS    /**< nb of directions */
-} direction;
-
-/**
- * @brief The structure pointer that stores the game state.
- **/
-typedef struct game_s *game;
-
-/**
- * @brief The structure constant pointer that stores the game state.
- * @details That means that it is not possible to modify the game using this
- * pointer.
- **/
-typedef const struct game_s *cgame;
-
-/**
- * @brief Creates a new empty game with defaut size.
- * @details All squares are initialized with an empty shape, placed in the north
- * orientation.
- * @return the created game
- **/
 game game_new_empty(void) {
-  game g = malloc(sizeof(game));
+  game g = (struct game_s *)malloc(sizeof(struct game_s));
+  if (g == NULL) {
+    fprintf(stderr, "failed to allocate");
+    return NULL;
+  }
+  g->height = DEFAULT_SIZE;
+  g->width = DEFAULT_SIZE;
+  g->shape = (shape *)calloc(g->height * g->width, sizeof(shape));
+  if (g->shape == NULL) {
+    free(g);
+    fprintf(stderr, "failed to allocate");
+    return NULL;
+  }
+
+  g->direction = (direction *)calloc(g->height * g->width, sizeof(direction));
+  if (g->direction == NULL) {
+    free(g->shape);
+    free(g);
+    fprintf(stderr, "failed to allocate");
+    return NULL;
+  }
   return g;
 }
 
-/**
- * @brief Creates a new game with default size and initializes it.
- * @param shapes an array describing the piece shape in each square
- * (or NULL to set all shapes to empty)
- * @param orientations an array describing the orientation of piece in each
- * square (or NULL to set all orientations to north)
- * @details Both the arrays for shapes and orientations are 1D arrays of size
- * DEFAULT_SIZE squared, using row-major storage convention.
- * @pre @p shapes must be an initialized array of DEFAULT_SIZE squared or NULL.
- * @pre @p orientations must be an initialized array of DEFAULT_SIZE squared or
- * NULL.
- * @return the created game
- **/
-game game_new(shape *shapes, direction *orientations) {
-  game g = malloc(sizeof(game));
+game game_new(shape *shapes, direction *orientation) {
+  if (shapes == NULL || orientation == NULL) {
+    fprintf(stderr, "failed to allocate");
+    return NULL;
+  }
+  game g = game_new_empty();
+
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      if (shapes != NULL && orientation != NULL) {
+        g->shape[i * DEFAULT_SIZE + j] = shapes[i * DEFAULT_SIZE + j];
+        g->direction[i * DEFAULT_SIZE + j] = orientation[i * DEFAULT_SIZE + j];
+      } else {
+        fprintf(stderr, "failed to allocate");
+        return NULL;
+      }
+    }
+  }
   return g;
 }
 
-/**
- * @brief Duplicates a game.
- * @param g the game to copy
- * @return the copy of the game
- * @pre @p g must be a valid pointer toward a game structure.
- **/
 game game_copy(cgame g) {
-  game g1 = malloc(sizeof(game));
-  return g1;
+  assert(g);
+  game g_copy = game_new_empty();
+  assert(g_copy);
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      g_copy->shape[i * DEFAULT_SIZE + j] = g->shape[i * DEFAULT_SIZE + j];
+      g_copy->direction[i * DEFAULT_SIZE + j] =
+          g->direction[i * DEFAULT_SIZE + j];
+    }
+  }
+  return g_copy;
 }
 
-/**
- * @brief Tests if two games are equal.
- * @param g1 the first game
- * @param g2 the second game
- * @param ignore_orientation if true, the orientation of pieces is ignored
- * @return true if the two games are equal, false otherwise
- * @pre @p g1 must be a valid pointer toward a game structure.
- * @pre @p g2 must be a valid pointer toward a game structure.
- **/
-bool game_equal(cgame g1, cgame g2, bool ignore_orientation) { return true; }
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
+  assert(g1);
+  assert(g2);
+  if (g1->height != g2->height || g1->width != g2->width) {
+    return false;
+  }
 
-/**
-change
- * @brief Deletes the game and frees the allocated memory.
- * @param g the game to delete
- * @pre @p g must be a valid pointer toward a game structure.
- **/
-void game_delete(game g) { return; }
+  for (int i = 0; i < g1->height; i++) {
+    for (int j = 0; j < g1->width; j++) {
+      if (g1->shape[i * DEFAULT_SIZE + j] != g2->shape[i * DEFAULT_SIZE + j]) {
+        return false;
+      }
+      if (!ignore_orientation) {
+        if (g1->direction[i * DEFAULT_SIZE + j] !=
+            g2->direction[i * DEFAULT_SIZE + j]) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+// delete
+void game_delete(game g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  free(g->shape);
+  free(g->direction);
+  free(g);
+}
 
-/**
- * @brief Sets the piece shape in a given square.
- * @details This function is useful for initializing the squares of an empty
- * game.
- * @param g the game
- * @param i row index
- * @param j column index
- * @param s shape
- * @pre @p g must be a valid pointer toward a game structure.
- * @pre @p i < game height
- * @pre @p j < game width
- **/
-void game_set_piece_shape(game g, uint i, uint j, shape s) { return; }
+void game_set_piece_shape(game g, uint i, uint j, shape s) {
+  assert(g != NULL);
+  assert(i != g->height);
+  assert(j != g->width); // check lai dkien
+  g->shape[i * DEFAULT_SIZE + j] = s;
+}
 
-/**
- * @brief Sets the piece orientation in a given square.
- * @details This function is useful for initializing the squares of an empty
- * game.
- * @param g the game
- * @param i row index
- * @param j column index
- * @param o orientation
- * @pre @p g must be a valid pointer toward a game structure.
- * @pre @p i < game height
- * @pre @p j < game width
- **/
-void game_set_piece_orientation(game g, uint i, uint j, direction o) { return; }
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  assert(g != NULL);
+  assert(i != g->height);
+  assert(j != g->width); // check lai dkien
+  return g->shape[i * DEFAULT_SIZE + j];
+}
 
-/**
- * @brief Gets the piece shape in a given square.
- * @param g the game
- * @param i row index
- * @param j column index
- * @pre @p g must be a valid pointer toward a game structure.
- * @pre @p i < game height
- * @pre @p j < game width
- * @return the piece shape
- **/
-shape game_get_piece_shape(cgame g, uint i, uint j) { return EMPTY; }
+void game_set_piece_orientation(game g, uint i, uint j, direction o) {
+  assert(g != NULL);
+  assert(i != g->height);
+  assert(j != g->width);
+  g->direction[i * DEFAULT_SIZE + j] = o;
+}
 
-/**
- * @brief Gets the piece orientation in a given square.
- * @param g the game
- * @param i row index
- * @param j column index
- * @pre @p g must be a valid pointer toward a game structure.
- * @pre @p i < game height
- * @pre @p j < game width
- * @return the piece orientation
- **/
-direction game_get_piece_orientation(cgame g, uint i, uint j) { return NORTH; }
+direction game_get_piece_orientation(cgame g, uint i, uint j) {
+  assert(g != NULL);
+  assert(i != g->height);
+  assert(j != g->width);
+  return g->direction[i * DEFAULT_SIZE + j];
+}
 
-/**
- * @brief Plays a move in a given square.
- * @details Rotate a piece clockwise by some quarter turns. If
- * @p nb_quarter_turns is negative, the piece is rotated anti-clockwise.
- * @param g the game
- * @param i row index
- * @param j column index
- * @param nb_quarter_turns signed number of quarter turns
- * @pre @p g must be a valid pointer toward a game structure.
- * @pre @p i < game height
- * @pre @p j < game width
- **/
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) { return; }
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  if (i > DEFAULT_SIZE - 1 || j > DEFAULT_SIZE - 1) {
+    exit(EXIT_FAILURE);
+  }
+  if (nb_quarter_turns == 0) {
+    exit(EXIT_FAILURE);
+  }
+  direction dir = game_get_piece_orientation(g, i, j);
+  if (nb_quarter_turns > 0) {
+    game_set_piece_orientation(g, i, j, (dir + nb_quarter_turns) % NB_DIRS);
+  } else {
+    game_set_piece_orientation(g, i, j,
+                               (dir + nb_quarter_turns + NB_DIRS) % NB_DIRS);
+  }
+}
 
-/**
- * @brief Checks if the game is won.
- * @param g the game
- * @details This function checks that all the game rules are satisfied. More
- * precisely, it checks that all the pieces in the grid are well paired and form
- * a connected graph (possibly with cycles).
- * @pre @p g must be a valid pointer toward a game structure.
- * @return true if the game is won, false otherwise
- **/
-bool game_won(cgame g) { return true; }
+bool game_won(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  return (game_is_well_paired(g) && game_is_connected(g));
+}
 
-/**
- * @brief Resets all the piece orientations to the north.
- * @param g the game
- * @pre @p g must be a valid pointer toward a game structure.
- **/
-void game_reset_orientation(game g) { return; }
+void game_reset_orientation(game g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      game_set_piece_orientation(g, i, j, NORTH);
+    }
+  }
+}
 
-/**
- * @brief Shuffles all the piece orientations.
- * @param g the game
- * @pre @p g must be a valid pointer toward a game structure.
- */
-void game_shuffle_orientation(game g) { return; }
-
-#endif // __GAME_H__
+void game_shuffle_orientation(game g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      if (game_get_piece_shape(g, i, j) != EMPTY) {
+        game_set_piece_orientation(g, i, j, rand() % 3);
+      }
+    }
+  }
+}
