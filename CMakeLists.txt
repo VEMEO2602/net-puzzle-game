@@ -49,3 +49,13 @@ add_test(test_qdao001_test_game_has_half_edge ./game_test_qdao001 game_has_half_
 add_test(test_qdao001_test_game_check_edge ./game_test_qdao001 game_check_edge)
 add_test(test_qdao001_test_game_is_well_paired ./game_test_qdao001 game_is_well_paired)
 add_test(test_qdao001_test_game_is_connected ./game_test_qdao001 game_is_connected)
+
+
+add_test(test_tnguyen060_test_game_new_ext ./game_test_tnguyen060 game_new_ext)
+add_test(test_tnguyen060_test_game_new_empty_ext ./game_test_tnguyen060 game_new_empty_ext)
+add_test(test_tnguyen060_test_game_nb_rows ./game_test_tnguyen060 game_nb_rows)
+add_test(test_tnguyen060_test_game_nb_cols ./game_test_tnguyen060 game_nb_cols)
+add_test(test_tnguyen060_test_game_is_wrapping ./game_test_tnguyen060 game_is_wrapping)
+add_test(test_tnguyen060_test_game_undo ./game_test_tnguyen060 game_undo)
+add_test(test_tnguyen060_test_game_redo ./game_test_tnguyen060 game_redo)
+

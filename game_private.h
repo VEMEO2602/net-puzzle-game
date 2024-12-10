@@ -8,16 +8,15 @@
 
 
 
-
 struct move_s {
-  uint i, j;
-  shape olds, news;
+    uint i, j;
+    shape olds, news;
+    direction olds_orientation, news_orientation;
 };
 
 typedef struct move_s move;
 
 
-#define MAX(x, y) ((x > (y)) ? (x) : (y))
 
 
 

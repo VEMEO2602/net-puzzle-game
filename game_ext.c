@@ -14,13 +14,16 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   assert(g);
-  for (uint i = 0; i < g->height; i++)
+
+  // Set squares
+  for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
       if (shapes != NULL) {
         game_set_piece_shape(g, i, j, shapes[i * nb_cols + j]);
         game_set_piece_orientation(g, i, j, orientations[i * nb_cols + j]);
       }
     }
+  }
 
   return g;
 }
@@ -28,17 +31,23 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   game g = (game)malloc(sizeof(struct game_s));
   assert(g);
-  g->width = nb_rows;
-  g->height = nb_cols;
+  g->height = nb_rows;
+  g->width = nb_cols;
   g->wrapping = wrapping;
-  g->direction = (direction *)calloc(g->width * g->height, sizeof(direction));
+  g->shape = (shape *)calloc(g->height * g->width, sizeof(shape));
+  g->direction = (direction *)calloc(g->height * g->width, sizeof(direction));
+  assert(g->shape);
   assert(g->direction);
-  for (uint i = 0; i < g->width; i++)
-    for (uint j = 0; j < g->height; j++) {
-      game_set_piece_orientation(g, i, j, NORTH);
-      game_set_piece_shape(g, i, j, EMPTY);
-    }
 
+  // Initialize all shapes to EMPTY and directions to NORTH
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
+      game_set_piece_shape(g, i, j, EMPTY);
+      game_set_piece_orientation(g, i, j, NORTH);
+    }
+  }
+
+  // Initialize history
   g->undo_stack = queue_new();
   assert(g->undo_stack);
   g->redo_stack = queue_new();
@@ -47,8 +56,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   return g;
 }
 
-uint game_nb_rows(cgame g) { return g->width; }
-uint game_nb_cols(cgame g) { return g->height; }
+uint game_nb_rows(cgame g) { return g->height; }
+uint game_nb_cols(cgame g) { return g->width; }
 bool game_is_wrapping(cgame g) { return g->wrapping; }
 
 void game_undo(game g) {
@@ -57,6 +66,7 @@ void game_undo(game g) {
     return;
   move m = _stack_pop_move(g->undo_stack);
   game_set_piece_shape(g, m.i, m.j, m.olds);
+  game_set_piece_orientation(g, m.i, m.j, m.olds_orientation);
   _stack_push_move(g->redo_stack, m);
 }
 
@@ -66,5 +76,6 @@ void game_redo(game g) {
     return;
   move m = _stack_pop_move(g->redo_stack);
   game_set_piece_shape(g, m.i, m.j, m.news);
+  game_set_piece_orientation(g, m.i, m.j, m.news_orientation);
   _stack_push_move(g->undo_stack, m);
 }
