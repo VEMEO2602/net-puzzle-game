@@ -14,11 +14,12 @@
 game game_new_ext (uint nb_rows, uint nb_cols, shape *shapes, direction *orientations, bool wrapping){
     game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
     assert(g);
-    shape s = EMPTY;
     for (uint i = 0; i < g->height; i++)
     for (uint j = 0; j < g->width; j++) {
-      int n = orientations[i * nb_cols + j];
-      if (shapes != NULL) s = shapes[i * nb_cols + j];
+      if (shapes != NULL) {
+        game_set_piece_shape(g, i, j, shapes[i * nb_cols + j]);
+        game_set_piece_orientation(g, i, j, orientations[i * nb_cols + j]);
+      }
     }
 
   return g;
@@ -66,7 +67,7 @@ void game_redo(game g)
   assert(g);
   if (_stack_is_empty(g->redo_stack)) return;
   move m = _stack_pop_move(g->redo_stack);
-  game_set_color(g, m.i, m.j, m.news);
+  game_set_piece_shape(g, m.i, m.j, m.news);
   _stack_push_move(g->undo_stack, m);
 }
 
