@@ -5,7 +5,6 @@
 #include <stdbool.h>
 #include "game.h"
 #include "queue.h"
-#include "game_ext.h"
 
 
 struct game_s {
