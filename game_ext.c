@@ -78,7 +78,7 @@ uint game_nb_rows(cgame g) { return g->height; }
 uint game_nb_cols(cgame g) { return g->width; }
 bool game_is_wrapping(cgame g) { return g->wrapping; }
 
-void game_undo(game g) {
+/*void game_undo(game g) {
   assert(g);
   if (_stack_is_empty(g->undo_stack))
     return;
@@ -86,9 +86,21 @@ void game_undo(game g) {
   game_set_piece_shape(g, m.i, m.j, m.olds);
   game_set_piece_orientation(g, m.i, m.j, m.olds_orientation);
   _stack_push_move(g->redo_stack, m);
+}*/
+
+//cai nay chac phai them queue_push_head vao cai game_play_move thi moi chay dc
+void game_undo(game g){
+  assert(g);
+  if(queue_is_empty(g->undo_stack)){
+    return;
+  }
+  move * info_head=(move *)queue_pop_head(g->undo_stack); 
+  game_set_piece_orientation(g,info_head->i,info_head->j,info_head->olds_orientation);
+  queue_push_head(g->redo_stack, info_head);
+  free(info_head);
 }
 
-void game_redo(game g) {
+/*void game_redo(game g) {
   assert(g);
   if (_stack_is_empty(g->redo_stack))
     return;
@@ -96,4 +108,16 @@ void game_redo(game g) {
   game_set_piece_shape(g, m.i, m.j, m.news);
   game_set_piece_orientation(g, m.i, m.j, m.news_orientation);
   _stack_push_move(g->undo_stack, m);
+}*/
+
+void game_redo(game g){
+  assert(g);
+  if(queue_is_empty(g->redo_stack)){
+    return;
+  }
+  move* info_head=(move *)queue_pop_head(g->redo_stack);
+  game_set_piece_orientation(g,info_head->i,info_head->j,info_head->news_orientation);
+  queue_push_head(g->undo_stack,info_head);
+  free(info_head);
 }
+

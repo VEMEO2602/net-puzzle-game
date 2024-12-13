@@ -207,8 +207,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   bool has_half_edge1 = game_has_half_edge(g, i, j, d);
-  bool has_half_edge2 =
-      game_has_half_edge(g, *pi_next, *pj_next, (d + 2) % NB_DIRS);
+  bool has_half_edge2 = game_has_half_edge(g, *pi_next, *pj_next, (d + 2) % NB_DIRS);
   free(pi_next);
   free(pj_next);
 
