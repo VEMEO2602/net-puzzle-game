@@ -308,28 +308,36 @@ int test_game_is_wrapping() {
 }
 
 int test_game_undo() {
-  game g = game_default();
+  uint nb_rows = 5;
+  uint nb_cols = 6;
+  game g = game_new_empty_ext(nb_rows, nb_cols,
+                              false); // Grille rectangulaire sans wrapping
   if (g == NULL) {
     return EXIT_FAILURE;
   }
 
+  // Initial state
   shape initial_shape = game_get_piece_shape(g, 0, 0);
   direction initial_direction = game_get_piece_orientation(g, 0, 0);
 
-  game_play_move(g, 0, 0, 1);
+  // Perform a move
+  game_play_move(g, 0, 0, 1); // Rotate clockwise
   shape shape_after_move = game_get_piece_shape(g, 0, 0);
   direction direction_after_move = game_get_piece_orientation(g, 0, 0);
 
-  if (shape_after_move == initial_shape &&
+  // Verify the move
+  if (shape_after_move != initial_shape ||
       direction_after_move == initial_direction) {
     game_delete(g);
     return EXIT_FAILURE;
   }
 
+  // Undo the move
   game_undo(g);
   shape shape_after_undo = game_get_piece_shape(g, 0, 0);
   direction direction_after_undo = game_get_piece_orientation(g, 0, 0);
 
+  // Verify the undo
   if (shape_after_undo != initial_shape ||
       direction_after_undo != initial_direction) {
     game_delete(g);
@@ -341,38 +349,48 @@ int test_game_undo() {
 }
 
 int test_game_redo() {
-  game g = game_default();
+  uint nb_rows = 5;
+  uint nb_cols = 6;
+  game g = game_new_empty_ext(nb_rows, nb_cols,
+                              false); // Grille rectangulaire sans wrapping
   if (g == NULL) {
     return EXIT_FAILURE;
   }
 
+  // Initial state
   shape initial_shape = game_get_piece_shape(g, 0, 0);
   direction initial_direction = game_get_piece_orientation(g, 0, 0);
 
-  game_play_move(g, 0, 0, 1);
+  // Perform a move
+  game_play_move(g, 0, 0, 1); // Rotate clockwise
   shape shape_after_move = game_get_piece_shape(g, 0, 0);
   direction direction_after_move = game_get_piece_orientation(g, 0, 0);
 
-  if (shape_after_move == initial_shape &&
+  // Verify the move
+  if (shape_after_move != initial_shape ||
       direction_after_move == initial_direction) {
     game_delete(g);
     return EXIT_FAILURE;
   }
 
+  // Undo the move
   game_undo(g);
   shape shape_after_undo = game_get_piece_shape(g, 0, 0);
   direction direction_after_undo = game_get_piece_orientation(g, 0, 0);
 
+  // Verify the undo
   if (shape_after_undo != initial_shape ||
       direction_after_undo != initial_direction) {
     game_delete(g);
     return EXIT_FAILURE;
   }
 
+  // Redo the move
   game_redo(g);
   shape shape_after_redo = game_get_piece_shape(g, 0, 0);
   direction direction_after_redo = game_get_piece_orientation(g, 0, 0);
 
+  // Verify the redo
   if (shape_after_redo != shape_after_move ||
       direction_after_redo != direction_after_move) {
     game_delete(g);

@@ -1,10 +1,10 @@
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 int test_dummy() { return EXIT_SUCCESS; }
 
 int test_game_default() {
@@ -72,46 +72,57 @@ int test_game_default_solution() {
 }
 
 int test_game_get_ajacent_square() {
-  game new = game_default();
-  if (new == NULL) {
+  game g = game_new_empty_ext(5, 6, true); // Grille rectangulaire avec wrapping
+
+  uint pi_next, pj_next;
+
+  // Test NORTH avec wrapping
+  game_get_ajacent_square(g, 0, 2, NORTH, &pi_next, &pj_next);
+  if (!(pi_next == 4 && pj_next == 2))
     return EXIT_FAILURE;
-  }
-  uint i_next;
-  uint j_next;
-  uint *pi_next = &i_next;
-  uint *pj_next = &j_next;
-  // do it like it
-  bool test1 = !game_get_ajacent_square(new, 0, 0, WEST, pi_next, pj_next);
-  bool test2 = !game_get_ajacent_square(new, 0, 0, NORTH, pi_next, pj_next);
 
-  bool test3 = game_get_ajacent_square(new, 0, 0, EAST, pi_next, pj_next);
-  bool test4 = game_get_ajacent_square(new, 0, 0, SOUTH, pi_next, pj_next);
+  // Test SOUTH avec wrapping
+  game_get_ajacent_square(g, 4, 2, SOUTH, &pi_next, &pj_next);
+  if (!(pi_next == 0 && pj_next == 2))
+    return EXIT_FAILURE;
 
-  bool test5 = !game_get_ajacent_square(new, 4, 0, WEST, pi_next, pj_next);
-  bool test6 = !game_get_ajacent_square(new, 4, 0, SOUTH, pi_next, pj_next);
+  // Test WEST avec wrapping
+  game_get_ajacent_square(g, 2, 0, WEST, &pi_next, &pj_next);
+  if (!(pi_next == 2 && pj_next == 5))
+    return EXIT_FAILURE;
 
-  bool test7 = game_get_ajacent_square(new, 4, 0, EAST, pi_next, pj_next);
-  bool test8 = game_get_ajacent_square(new, 4, 0, NORTH, pi_next, pj_next);
+  // Test EAST avec wrapping
+  game_get_ajacent_square(g, 2, 5, EAST, &pi_next, &pj_next);
+  if (!(pi_next == 2 && pj_next == 0))
+    return EXIT_FAILURE;
 
-  bool test9 = !game_get_ajacent_square(new, 0, 4, EAST, pi_next, pj_next);
-  bool test10 = !game_get_ajacent_square(new, 0, 4, NORTH, pi_next, pj_next);
+  // Test sans wrapping
+  game g2 = game_new_empty_ext(5, 6, false);
 
-  bool test11 = game_get_ajacent_square(new, 0, 4, WEST, pi_next, pj_next);
-  bool test12 = game_get_ajacent_square(new, 0, 4, SOUTH, pi_next, pj_next);
+  // Test NORTH sans wrapping
+  game_get_ajacent_square(g2, 0, 2, NORTH, &pi_next, &pj_next);
+  if (!(pi_next == 0 && pj_next == 2))
+    return EXIT_FAILURE;
 
-  bool test13 = !game_get_ajacent_square(new, 4, 4, EAST, pi_next, pj_next);
-  bool test14 = !game_get_ajacent_square(new, 4, 4, SOUTH, pi_next, pj_next);
+  // Test SOUTH sans wrapping
+  game_get_ajacent_square(g2, 4, 2, SOUTH, &pi_next, &pj_next);
+  if (!(pi_next == 4 && pj_next == 2))
+    return EXIT_FAILURE;
 
-  bool test15 = game_get_ajacent_square(new, 4, 4, WEST, pi_next, pj_next);
-  bool test16 = game_get_ajacent_square(new, 4, 4, NORTH, pi_next, pj_next);
+  // Test WEST sans wrapping
+  game_get_ajacent_square(g2, 2, 0, WEST, &pi_next, &pj_next);
+  if (!(pi_next == 2 && pj_next == 0))
+    return EXIT_FAILURE;
 
-  game_delete(new);
-  if (test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8 &&
-      test9 && test10 && test11 && test12 && test13 && test14 && test15 &&
-      test16) {
-    return EXIT_SUCCESS;
-  }
-  return EXIT_FAILURE;
+  // Test EAST sans wrapping
+  game_get_ajacent_square(g2, 2, 5, EAST, &pi_next, &pj_next);
+  if (!(pi_next == 2 && pj_next == 5))
+    return EXIT_FAILURE;
+
+  game_delete(g);
+  game_delete(g2);
+
+  return EXIT_SUCCESS;
 }
 
 int test_game_has_half_edge() {
@@ -218,99 +229,99 @@ int test_game_check_edge() {
 }
 
 int test_game_is_well_paired() {
-  game def = game_default();
-  game def_solve = game_default_solution();
-  game emp = game_new_empty();
+  shape shapes[30] = {EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+                      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+                      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+                      EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY};
+  direction orientations[30] = {
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH,
+      NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH, NORTH};
 
-  // Test 1: The default solution should be well paired
-  bool ok1 = game_is_well_paired(def_solve);
+  game def = game_new_ext(5, 6, shapes, orientations, false);
+  game def_solve = game_new_ext(5, 6, shapes, orientations, false);
+  game emp =
+      game_new_empty_ext(5, 6, false); // Grille rectangulaire sans wrapping
 
-  // Test 2: The default game should not be well paired
-  bool ok2 = !game_is_well_paired(def);
+  // Test 1: La solution par défaut doit être bien appariée
+  if (!game_is_well_paired(def_solve))
+    return EXIT_FAILURE;
 
-  // Modify def_solve to create a mismatch
+  // Test 2: Le jeu par défaut ne doit pas être bien apparié
+  if (game_is_well_paired(def))
+    return EXIT_FAILURE;
+
+  // Modifier def_solve pour créer une incompatibilité
   game_set_piece_shape(def_solve, 0, 1, EMPTY);
   game_set_piece_shape(def_solve, 0, 0, ENDPOINT);
   game_set_piece_orientation(def_solve, 0, 0, SOUTH);
 
-  // Test 3: The modified def_solve should not be well paired
-  bool ok3 = !game_is_well_paired(def_solve);
+  // Test 3: La solution modifiée ne doit pas être bien appariée
+  if (game_is_well_paired(def_solve))
+    return EXIT_FAILURE;
 
-  // Restore def_solve to a well-paired state
+  // Restaurer def_solve à un état bien apparié
   game_set_piece_shape(def_solve, 0, 1, ENDPOINT);
   game_set_piece_orientation(def_solve, 0, 0, NORTH);
 
-  // Test 4: The restored def_solve should be well paired
-  bool ok4 = game_is_well_paired(def_solve);
+  // Test 4: La solution restaurée doit être bien appariée
+  if (!game_is_well_paired(def_solve))
+    return EXIT_FAILURE;
 
-  // Modify def_solve to create another mismatch
+  // Modifier def_solve pour créer une autre incompatibilité
   game_set_piece_orientation(def_solve, 2, 2, WEST);
 
-  // Test 5: The modified def_solve should not be well paired
-  bool ok5 = !game_is_well_paired(def_solve);
+  // Test 5: La solution modifiée ne doit pas être bien appariée
+  if (game_is_well_paired(def_solve))
+    return EXIT_FAILURE;
 
-  // Test 6: An empty game should be well paired
-  bool ok6 = game_is_well_paired(emp);
+  // Test 6: Un jeu vide doit être bien apparié
+  if (!game_is_well_paired(emp))
+    return EXIT_FAILURE;
 
-  // Modify emp to create a mismatch
+  // Modifier emp pour créer une incompatibilité
   game_set_piece_shape(emp, 0, 0, ENDPOINT);
-  game_set_piece_shape(emp, 0, 4, ENDPOINT);
+  game_set_piece_shape(emp, 0, 5, ENDPOINT);
   game_set_piece_orientation(emp, 0, 0, WEST);
-  game_set_piece_orientation(emp, 0, 4, EAST);
+  game_set_piece_orientation(emp, 0, 5, EAST);
 
-  // Test 7: The modified emp should not be well paired
-  bool ok7 = !game_is_well_paired(emp);
+  // Test 7: Le jeu modifié ne doit pas être bien apparié
+  if (game_is_well_paired(emp))
+    return EXIT_FAILURE;
 
   game_delete(emp);
   game_delete(def);
   game_delete(def_solve);
 
-  if (ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7) {
-    return EXIT_SUCCESS;
-  }
-  return EXIT_FAILURE;
+  return EXIT_SUCCESS;
 }
-// done
+
 int test_game_is_connected() {
+  game g = game_new_empty_ext(5, 6, true); // Grille rectangulaire avec wrapping
 
-  game new = game_new_empty();
-  game solve = game_default_solution();
-  game def = game_default();
-  if (def == NULL || new == NULL || solve == NULL) {
+  // Ajouter des pièces pour former une connexion
+  game_set_piece_shape(g, 0, 0, ENDPOINT);
+  game_set_piece_orientation(g, 0, 0, EAST);
+  game_set_piece_shape(g, 0, 1, SEGMENT);
+  game_set_piece_orientation(g, 0, 1, EAST);
+  game_set_piece_shape(g, 0, 2, ENDPOINT);
+  game_set_piece_orientation(g, 0, 2, WEST);
+
+  // Test 1: Le jeu doit être connecté
+  if (!game_is_connected(g))
     return EXIT_FAILURE;
-  }
-  shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE] = {
-      {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT},
-      {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT},
-      {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT},
-      {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, SEGMENT},
-      {ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT, ENDPOINT}};
-  direction dir[DEFAULT_SIZE][DEFAULT_SIZE] = {{EAST, WEST, EAST, WEST, SOUTH},
-                                               {EAST, WEST, EAST, WEST, NORTH},
-                                               {EAST, WEST, EAST, WEST, SOUTH},
-                                               {EAST, WEST, EAST, WEST, SOUTH},
-                                               {EAST, WEST, EAST, WEST, NORTH}};
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      game_set_piece_shape(new, i, j, default_shape[i][j]);
-      game_set_piece_orientation(new, i, j, dir[i][j]);
-    }
-  }
 
-  bool ok1 = game_is_connected(solve);
-  bool ok2 = !game_is_connected(def);
+  // Ajouter une pièce isolée
+  game_set_piece_shape(g, 4, 5, ENDPOINT);
+  game_set_piece_orientation(g, 4, 5, NORTH);
 
-  game_set_piece_orientation(solve, 2, 4, NORTH);
-  bool ok3 = game_is_connected(solve);
-  bool ok4 = !game_is_connected(new);
-  game_delete(new);
-  game_delete(solve);
-  game_delete(def);
+  // Test 2: Le jeu ne doit pas être connecté
+  if (game_is_connected(g))
+    return EXIT_FAILURE;
 
-  if (ok1 && ok2 && ok3 && ok4) {
-    return EXIT_SUCCESS;
-  }
-  return EXIT_FAILURE;
+  game_delete(g);
+
+  return EXIT_SUCCESS;
 }
 
 int main(int argc, char *argv[]) {

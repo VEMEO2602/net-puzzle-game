@@ -8,13 +8,11 @@
 
 
 
-struct move_s {
+typedef struct move_s {
     uint i, j;
     shape olds, news;
     direction olds_orientation, news_orientation;
-};
-
-typedef struct move_s move;
+} move;
 
 
 
