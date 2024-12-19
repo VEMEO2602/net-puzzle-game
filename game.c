@@ -103,6 +103,8 @@ void game_delete(game g) {
   }
   free(g->shape);
   free(g->direction);
+  queue_free(g->undo_stack);
+  queue_free(g->redo_stack);
   free(g);
 }
 
@@ -133,7 +135,7 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   assert(j < g->width);
   return g->direction[i * g->width + j];
 }
-
+ //them move vua choi vao queue
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
@@ -162,7 +164,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     game_set_piece_orientation(g, i, j, (dir + nb_quarter_turns + NB_DIRS) % NB_DIRS);
     info->news_orientation=(dir + nb_quarter_turns + NB_DIRS) % NB_DIRS;
   }
-  queue
+  queue_push_head(g->undo_stack,info);
 
 }
 
