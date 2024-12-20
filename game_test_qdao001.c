@@ -1,5 +1,7 @@
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+#include <cstddef>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,8 +74,20 @@ int test_game_default_solution() {
 }
 
 int test_game_get_ajacent_square() {
+  shape shapes_default[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      CORNER,  ENDPOINT, ENDPOINT, CORNER,   ENDPOINT, TEE,     TEE,
+      TEE,     TEE,      TEE,      ENDPOINT, ENDPOINT, TEE,     ENDPOINT,
+      SEGMENT, ENDPOINT, TEE,      TEE,      CORNER,   SEGMENT, ENDPOINT,
+      TEE,     ENDPOINT, ENDPOINT, ENDPOINT};
+
+  direction directions_default[DEFAULT_SIZE * DEFAULT_SIZE] = {
+      WEST, NORTH, WEST,  NORTH, SOUTH, SOUTH, WEST,  NORTH, EAST,
+      EAST, EAST,  NORTH, WEST,  WEST,  EAST,  SOUTH, SOUTH, NORTH,
+      WEST, NORTH, EAST,  WEST,  SOUTH, EAST,  SOUTH};
   game new = game_default();
-  if (new == NULL) {
+  game game_wrap = game_new_ext(DEFAULT_SIZE, DEFAULT_SIZE, shapes_default,
+                                directions_default, true);
+  if (new == NULL || game_wrap == NULL) {
     return EXIT_FAILURE;
   }
   uint i_next;
@@ -105,10 +119,55 @@ int test_game_get_ajacent_square() {
   bool test15 = game_get_ajacent_square(new, 4, 4, WEST, pi_next, pj_next);
   bool test16 = game_get_ajacent_square(new, 4, 4, NORTH, pi_next, pj_next);
 
+  // test wrapping
+  bool wrap_test1 =
+      game_get_ajacent_square(game_wrap, 0, 0, WEST, pi_next, pj_next);
+  bool wrap_test2 =
+      game_get_ajacent_square(game_wrap, 0, 0, NORTH, pi_next, pj_next);
+
+  bool wrap_test3 =
+      game_get_ajacent_square(game_wrap, 0, 0, EAST, pi_next, pj_next);
+  bool wrap_test4 =
+      game_get_ajacent_square(game_wrap, 0, 0, SOUTH, pi_next, pj_next);
+
+  bool wrap_test5 =
+      game_get_ajacent_square(game_wrap, 4, 0, WEST, pi_next, pj_next);
+  bool wrap_test6 =
+      game_get_ajacent_square(game_wrap, 4, 0, SOUTH, pi_next, pj_next);
+
+  bool wrap_test7 =
+      game_get_ajacent_square(game_wrap, 4, 0, EAST, pi_next, pj_next);
+  bool wrap_test8 =
+      game_get_ajacent_square(game_wrap, 4, 0, NORTH, pi_next, pj_next);
+
+  bool wrap_test9 =
+      game_get_ajacent_square(game_wrap, 0, 4, EAST, pi_next, pj_next);
+  bool wrap_test10 =
+      game_get_ajacent_square(game_wrap, 0, 4, NORTH, pi_next, pj_next);
+
+  bool wrap_test11 =
+      game_get_ajacent_square(game_wrap, 0, 4, WEST, pi_next, pj_next);
+  bool wrap_test12 =
+      game_get_ajacent_square(game_wrap, 0, 4, SOUTH, pi_next, pj_next);
+
+  bool wrap_test13 =
+      game_get_ajacent_square(game_wrap, 4, 4, EAST, pi_next, pj_next);
+  bool wrap_test14 =
+      game_get_ajacent_square(game_wrap, 4, 4, SOUTH, pi_next, pj_next);
+
+  bool wrap_test15 =
+      game_get_ajacent_square(game_wrap, 4, 4, WEST, pi_next, pj_next);
+  bool wrap_test16 =
+      game_get_ajacent_square(game_wrap, 4, 4, NORTH, pi_next, pj_next);
   game_delete(new);
+  game_delete(game_wrap);
+
   if (test1 && test2 && test3 && test4 && test5 && test6 && test7 && test8 &&
       test9 && test10 && test11 && test12 && test13 && test14 && test15 &&
-      test16) {
+      test16 && wrap_test1 && wrap_test2 && wrap_test3 && wrap_test4 &&
+      wrap_test5 && wrap_test6 && wrap_test7 && wrap_test8 && wrap_test9 &&
+      wrap_test10 && wrap_test11 && wrap_test12 && wrap_test13 && wrap_test14 &&
+      wrap_test15 && wrap_test16) {
     return EXIT_SUCCESS;
   }
   return EXIT_FAILURE;
