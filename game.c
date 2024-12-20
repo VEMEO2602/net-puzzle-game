@@ -1,7 +1,9 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_private.h"
 #include "game_struct.h"
+
 #include "queue.h"
 #include <assert.h>
 #include <stdbool.h>
@@ -109,6 +111,14 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     game_set_piece_orientation(g, i, j,
                                (dir + nb_quarter_turns + NB_DIRS) % NB_DIRS);
   }
+  move *m = malloc(sizeof(struct move_s));
+  m->j = j;
+  m->i = i;
+  m->olds = game_get_piece_shape(g, i, j);
+  m->olds_orientation = dir;
+  m->news = m->olds;
+  m->news_orientation = game_get_piece_orientation(g, i, j);
+  queue_push_head(g->undo_stack, m);
 }
 
 bool game_won(cgame g) {

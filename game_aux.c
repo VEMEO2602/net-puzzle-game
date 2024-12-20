@@ -6,7 +6,74 @@
 #include <stdlib.h>
 
 #define MAX_DISPLAY_SIZE 10
-
+char get_char(shape s, direction d) {
+  /*|          |  N  |  E  |  S  |  W  |
+  | -------- | --- | --- | --- | --- |
+  | endpoint |  ^  |  >  |  v  |  <  |
+  | segment  |  |  |  -  |  |  |  -  |
+  | corner   |  L  |  J  |  r  |  7  |
+  | tee      |  T  |  F  |  n  |  t  |*/
+  char c = ' ';
+  if (s == ENDPOINT) {
+    switch (d) {
+    case NORTH:
+      c = '^';
+      break;
+    case EAST:
+      c = '>';
+      break;
+    case SOUTH:
+      c = 'v';
+      break;
+    case WEST:
+      c = '<';
+      break;
+    default:
+      break;
+    }
+  } else if (s == SEGMENT) {
+    if (d == NORTH || d == SOUTH) {
+      c = '|';
+    } else if (d == EAST || d == WEST) {
+      c = '-';
+    }
+  } else if (s == CORNER) {
+    switch (d) {
+    case NORTH:
+      c = 'L';
+      break;
+    case EAST:
+      c = 'J';
+      break;
+    case SOUTH:
+      c = 'r';
+      break;
+    case WEST:
+      c = '7';
+      break;
+    default:
+      break;
+    }
+  } else if (s == TEE) {
+    switch (d) {
+    case NORTH:
+      c = 'T';
+      break;
+    case EAST:
+      c = 'F';
+      break;
+    case SOUTH:
+      c = 'n';
+      break;
+    case WEST:
+      c = 't';
+      break;
+    default:
+      break;
+    }
+  }
+  return c;
+}
 void game_print(cgame g) {
   assert(g);
   uint max_height =
@@ -24,28 +91,8 @@ void game_print(cgame g) {
   for (uint i = 0; i < max_height; i++) {
     printf("  %d |", i);
     for (uint j = 0; j < max_width; j++) {
-      shape s = game_get_piece_shape(g, i, j);
-      char c;
-      switch (s) {
-      case EMPTY:
-        c = ' ';
-        break;
-      case ENDPOINT:
-        c = 'E';
-        break;
-      case SEGMENT:
-        c = 'S';
-        break;
-      case CORNER:
-        c = 'C';
-        break;
-      case TEE:
-        c = 'T';
-        break;
-      default:
-        c = '?';
-        break;
-      }
+      char c = get_char(game_get_piece_shape(g, i, j),
+                        game_get_piece_orientation(g, i, j));
       printf("%c ", c);
     }
     printf("|\n");
