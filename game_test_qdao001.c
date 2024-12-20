@@ -1,7 +1,6 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
-#include <cstddef>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
