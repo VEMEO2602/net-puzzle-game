@@ -60,8 +60,8 @@ void game_delete(game g) {
   }
   free(g->shape);
   free(g->direction);
-  queue_free(g->undo_stack);
-  queue_free(g->redo_stack);
+  queue_free_full(g->undo_stack, free);
+  queue_free_full(g->redo_stack, free);
 
   free(g);
 }
