@@ -45,6 +45,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
     free(g);
     return NULL;
   }
+
   // Initialize all shapes to EMPTY and directions to NORTH
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
@@ -52,6 +53,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
       game_set_piece_orientation(g, i, j, NORTH);
     }
   }
+
   // Initialize history
   g->undo_stack = queue_new();
   if (g->undo_stack == NULL) {
@@ -86,16 +88,16 @@ bool game_is_wrapping(cgame g) { return g->wrapping; }
   _stack_push_move(g->redo_stack, m);
 }*/
 
-// cai nay chac phai them queue_push_head vao cai game_play_move thi moi chay dc
-void game_undo(game g) {
+//cai nay chac phai them queue_push_head vao cai game_play_move thi moi chay dc
+void game_undo(game g){
   assert(g);
-  if (queue_is_empty(g->undo_stack)) {
+  if(queue_is_empty(g->undo_stack)){
     return;
   }
-  move *m = (move *)queue_pop_head(g->undo_stack);
-  game_set_piece_shape(g, m->i, m->j, m->olds);
-  game_set_piece_orientation(g, m->i, m->j, m->olds_orientation);
-  queue_push_head(g->redo_stack, m);
+  move * info_head=(move *)queue_pop_head(g->undo_stack); 
+  game_set_piece_orientation(g,info_head->i,info_head->j,info_head->olds_orientation);
+  queue_push_head(g->redo_stack, info_head);
+  free(info_head);
 }
 
 /*void game_redo(game g) {
@@ -108,13 +110,14 @@ void game_undo(game g) {
   _stack_push_move(g->undo_stack, m);
 }*/
 
-void game_redo(game g) {
+void game_redo(game g){
   assert(g);
-  if (queue_is_empty(g->redo_stack)) {
+  if(queue_is_empty(g->redo_stack)){
     return;
   }
-  move *m = (move *)queue_pop_head(g->redo_stack);
-  game_set_piece_shape(g, m->i, m->j, m->news);
-  game_set_piece_orientation(g, m->i, m->j, m->news_orientation);
-  queue_push_head(g->undo_stack, m);
+  move* info_head=(move *)queue_pop_head(g->redo_stack);
+  game_set_piece_orientation(g,info_head->i,info_head->j,info_head->news_orientation);
+  queue_push_head(g->undo_stack,info_head);
+  free(info_head);
 }
+

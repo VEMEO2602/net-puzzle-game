@@ -1,4 +1,3 @@
-#include "game_ext.h"
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,6 +10,10 @@ bool test_dummy() { return EXIT_SUCCESS; }
 int test_game_new_empty() {
   game g = game_new_empty();
   game g2 = game_default();
+  uint i_next;
+  uint j_next;
+  uint *pi_next = &i_next;
+  uint *pj_next = &j_next;
   if (g == NULL || g2 == NULL) {
     return EXIT_FAILURE;
   }
@@ -25,6 +28,14 @@ int test_game_new_empty() {
         return EXIT_FAILURE;
       }
     }
+  }
+  bool check = game_get_ajacent_square(g, 4, 4, EAST, pi_next, pj_next);
+  bool check1 = game_get_ajacent_square(g, 0, 0, WEST, pi_next, pj_next);
+  bool check2 = game_get_ajacent_square(g, 4, 0, SOUTH, pi_next, pj_next);
+  bool check3 = game_get_ajacent_square(g, 0, 4, NORTH, pi_next, pj_next);
+
+  if (check == true || check1 == true || check2 == true || check3 == true) {
+    return EXIT_FAILURE;
   }
   if (!game_equal(g, g2, false)) {
     game_delete(g);
@@ -116,10 +127,7 @@ int test_game_equal() {
 }
 
 int test_game_delete() {
-  uint nb_rows = 5;
-  uint nb_cols = 6;
-  game g = game_new_empty_ext(nb_rows, nb_cols,
-                              false); // Grille rectangulaire sans wrapping
+  game g = game_default();
   if (g == NULL) {
     return EXIT_FAILURE;
   }
@@ -128,19 +136,17 @@ int test_game_delete() {
 }
 
 int test_game_set_piece_shape() {
-  uint nb_rows = 5;
-  uint nb_cols = 6;
-  game g = game_new_ext(nb_rows, nb_cols, NULL, NULL, false);
-  game g1 = game_new_empty_ext(nb_rows, nb_cols, false);
+  game g = game_default();
+  game g1 = game_new_empty();
   if (g == NULL || g1 == NULL) {
     return EXIT_FAILURE;
   }
-  for (uint i = 0; i < nb_rows; i++) {
-    for (uint j = 0; j < nb_cols; j++) {
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
       game_set_piece_shape(g, i, j, EMPTY);
     }
   }
-  if (game_equal(g, g1, true)) {
+  if (game_equal(g, g1, true) == true) {
     game_delete(g);
     game_delete(g1);
     return EXIT_SUCCESS;
@@ -151,14 +157,15 @@ int test_game_set_piece_shape() {
 }
 
 int test_game_set_piece_orientation() {
-  uint nb_rows = 5;
-  uint nb_cols = 6;
-  game g = game_new_empty_ext(nb_rows, nb_cols, false);
+  game g = game_new_empty();
   if (g == NULL) {
     return EXIT_FAILURE;
   }
   game_set_piece_orientation(g, 0, 0, SOUTH);
-  if (game_get_piece_orientation(g, 0, 0) == SOUTH) {
+  game_set_piece_orientation(g, 0, 1, EAST);
+  if (game_get_piece_orientation(g, 0, 0) == SOUTH &&
+      game_get_piece_orientation(g, 0, 1) == EAST &&
+      game_get_piece_orientation(g, 0, 2) == NORTH) {
     game_delete(g);
     return EXIT_SUCCESS;
   }

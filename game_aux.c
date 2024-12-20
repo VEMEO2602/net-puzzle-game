@@ -5,54 +5,26 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define MAX_DISPLAY_SIZE 10
-
 void game_print(cgame g) {
   assert(g);
-  uint max_height =
-      (g->height > MAX_DISPLAY_SIZE) ? MAX_DISPLAY_SIZE : g->height;
-  uint max_width = (g->width > MAX_DISPLAY_SIZE) ? MAX_DISPLAY_SIZE : g->width;
-
   printf("     ");
-  for (uint j = 0; j < max_width; j++)
+  for (uint j = 0; j < g->width; j++)
     printf("%d ", j);
   printf("\n");
   printf("     ");
-  for (uint j = 0; j < max_width; j++)
-    printf("--");
+  for (uint j = 0; j < 2 * g->width; j++)
+    printf("-");
   printf("\n");
-  for (uint i = 0; i < max_height; i++) {
+  for (uint i = 0; i < g->height; i++) {
     printf("  %d |", i);
-    for (uint j = 0; j < max_width; j++) {
-      shape s = game_get_piece_shape(g, i, j);
-      char c;
-      switch (s) {
-      case EMPTY:
-        c = ' ';
-        break;
-      case ENDPOINT:
-        c = 'E';
-        break;
-      case SEGMENT:
-        c = 'S';
-        break;
-      case CORNER:
-        c = 'C';
-        break;
-      case TEE:
-        c = 'T';
-        break;
-      default:
-        c = '?';
-        break;
-      }
-      printf("%c ", c);
+    for (uint j = 0; j < g->width; j++) {
+      printf("%c ", game_get_piece_shape(g, i, j));
     }
     printf("|\n");
   }
   printf("     ");
-  for (uint j = 0; j < max_width; j++)
-    printf("--");
+  for (uint j = 0; j < 2 * g->width; j++)
+    printf("-");
   printf("\n");
 }
 
@@ -118,21 +90,35 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 
   switch (d) {
   case NORTH:
-    *pi_next = (i == 0) ? (g->wrapping ? g->height - 1 : i) : i - 1;
+    if (i == 0) {
+      return false;
+    }
+    *pi_next = i - 1;
     *pj_next = j;
     break;
   case SOUTH:
-    *pi_next = (i + 1 >= g->height) ? (g->wrapping ? 0 : i) : i + 1;
+    if (i + 1 >= g->height) {
+      return false;
+    }
+    *pi_next = i + 1;
     *pj_next = j;
     break;
   case WEST:
+    if (j == 0) {
+      return false;
+    }
     *pi_next = i;
-    *pj_next = (j == 0) ? (g->wrapping ? g->width - 1 : j) : j - 1;
+    *pj_next = j - 1;
     break;
+
   case EAST:
+    if (j + 1 >= g->width) {
+      return false;
+    }
     *pi_next = i;
-    *pj_next = (j + 1 >= g->width) ? (g->wrapping ? 0 : j) : j + 1;
+    *pj_next = j + 1;
     break;
+
   default:
     return false;
   }
@@ -184,29 +170,46 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   }
 
   shape shape1 = game_get_piece_shape(g, i, j);
-  uint pi_next, pj_next;
+  uint *pi_next = (uint *)malloc(sizeof(uint));
+  uint *pj_next = (uint *)malloc(sizeof(uint));
+  if (pi_next == NULL || pj_next == NULL) {
+    fprintf(stderr, "Error\n");
+    exit(EXIT_FAILURE);
+  }
 
-  if (!game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
+  game_get_ajacent_square(g, i, j, d, pi_next, pj_next);
+  if (*pi_next >= g->height || *pj_next >= g->width) {
+    free(pi_next);
+    free(pj_next);
     return NOEDGE;
   }
 
-  shape shape2 = game_get_piece_shape(g, pi_next, pj_next);
+  shape shape2 = game_get_piece_shape(g, *pi_next, *pj_next);
   if (shape1 == EMPTY) {
-    if (game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS) == true) {
+    if (game_has_half_edge(g, *pi_next, *pj_next, (d + 2) % NB_DIRS) == true) {
+      free(pi_next);
+      free(pj_next);
       return MISMATCH;
     }
+    free(pi_next);
+    free(pj_next);
     return NOEDGE;
   }
   if (shape2 == EMPTY) {
     if (game_has_half_edge(g, i, j, d) == true) {
+      free(pi_next);
+      free(pj_next);
       return MISMATCH;
     }
+    free(pi_next);
+    free(pj_next);
     return NOEDGE;
   }
 
   bool has_half_edge1 = game_has_half_edge(g, i, j, d);
-  bool has_half_edge2 =
-      game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS);
+  bool has_half_edge2 = game_has_half_edge(g, *pi_next, *pj_next, (d + 2) % NB_DIRS);
+  free(pi_next);
+  free(pj_next);
 
   if (has_half_edge1 && has_half_edge2) {
     return MATCH;
@@ -216,6 +219,25 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     return MISMATCH;
   }
 }
+/*bool game_is_well_paired(cgame g) {
+  if (g == NULL) {
+    return false;
+  }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      if (g->shape[i * DEFAULT_SIZE + j] != EMPTY) {
+        if (game_check_edge(g, i, j, NORTH) == MISMATCH ||
+            game_check_edge(g, i, j, EAST) == MISMATCH ||
+            game_check_edge(g, i, j, SOUTH) == MISMATCH ||
+            game_check_edge(g, i, j, WEST) == MISMATCH) {
+          return false;
+        }
+      }
+    }
+  }
+
+  return true;
+}*/
 
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
