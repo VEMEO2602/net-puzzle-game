@@ -113,8 +113,8 @@ void game_redo(game g) {
   if (queue_is_empty(g->redo_stack)) {
     return;
   }
-  move *m = (move *)queue_pop_tail(g->redo_stack);
+  move *m = (move *)queue_pop_head(g->redo_stack);
   game_set_piece_shape(g, m->i, m->j, m->news);
   game_set_piece_orientation(g, m->i, m->j, m->news_orientation);
-  queue_push_tail(g->undo_stack, m);
+  queue_push_head(g->undo_stack, m);
 }
