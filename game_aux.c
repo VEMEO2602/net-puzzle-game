@@ -2,9 +2,9 @@
 #include "game.h"
 #include "game_struct.h"
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
-
 #define MAX_DISPLAY_SIZE 10
 char get_char(shape s, direction d) {
   /*|          |  N  |  E  |  S  |  W  |
@@ -155,34 +155,48 @@ game game_default_solution(void) {
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
-  assert(g);
-  assert(pi_next);
-  assert(pj_next);
+  if (g == NULL || pi_next == NULL || pj_next == NULL) {
+    fprintf(stderr, "Error: Invalid input parameters.\n");
+    return false;
+  }
   if (i >= g->height || j >= g->width) {
-    fprintf(stderr, "out of bound");
-    exit(EXIT_FAILURE);
+    fprintf(stderr, "Error: Input coordinates out of bounds (i=%u, j=%u).\n", i,
+            j);
+    return false;
   }
 
   switch (d) {
   case NORTH:
-    *pi_next = (i == 0) ? (g->wrapping ? g->height - 1 : i) : i - 1;
+    *pi_next = (i == 0) ? (g->wrapping ? g->height - 1 : UINT_MAX) : i - 1;
     *pj_next = j;
     break;
+
   case SOUTH:
-    *pi_next = (i + 1 >= g->height) ? (g->wrapping ? 0 : i) : i + 1;
+    *pi_next = (i == g->height - 1) ? (g->wrapping ? 0 : UINT_MAX) : i + 1;
     *pj_next = j;
     break;
+
   case WEST:
     *pi_next = i;
-    *pj_next = (j == 0) ? (g->wrapping ? g->width - 1 : j) : j - 1;
+    *pj_next = (j == 0) ? (g->wrapping ? g->width - 1 : UINT_MAX) : j - 1;
     break;
+
   case EAST:
     *pi_next = i;
-    *pj_next = (j + 1 >= g->width) ? (g->wrapping ? 0 : j) : j + 1;
+    *pj_next = (j == g->width - 1) ? (g->wrapping ? 0 : UINT_MAX) : j + 1;
     break;
+
   default:
+    fprintf(stderr, "Error: Invalid direction.\n");
     return false;
   }
+  if (!g->wrapping && (*pi_next == UINT_MAX || *pj_next == UINT_MAX)) {
+    fprintf(stderr,
+            "Error: Adjacent square out of bounds (pi_next=%u, pj_next=%u).\n",
+            *pi_next, *pj_next);
+    return false;
+  }
+
   return true;
 }
 
