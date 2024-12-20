@@ -118,7 +118,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   m->olds_orientation = dir;
   m->news = m->olds;
   m->news_orientation = game_get_piece_orientation(g, i, j);
-  queue_push_head(g->undo_stack, m);
+  queue_push_tail(g->undo_stack, m);
 }
 
 bool game_won(cgame g) {
