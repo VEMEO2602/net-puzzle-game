@@ -147,7 +147,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     exit(EXIT_FAILURE);
   }
 
-  move* info= malloc(sizeof(struct move_s))
+  move* info= malloc(sizeof(struct move_s));
   if(info==NULL){
     exit(EXIT_FAILURE);
   }
