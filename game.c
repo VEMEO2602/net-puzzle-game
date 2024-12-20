@@ -2,6 +2,7 @@
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
+#include "queue.h"
 #include <assert.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -57,6 +58,9 @@ void game_delete(game g) {
   }
   free(g->shape);
   free(g->direction);
+  queue_free(g->undo_stack);
+  queue_free(g->redo_stack);
+
   free(g);
 }
 
