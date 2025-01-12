@@ -202,10 +202,8 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   assert(g);
-  if (i >= g->height || j >= g->width) {
-    fprintf(stderr, "out of bound");
-    exit(EXIT_FAILURE);
-  }
+  assert(i < g->height);
+  assert(j < g->width);
   shape p = game_get_piece_shape(g, i, j);
   direction dir = game_get_piece_orientation(g, i, j);
   if (p == EMPTY || dir < 0 || dir >= NB_DIRS) {
@@ -241,10 +239,9 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (i >= g->height || j >= g->width || g == NULL) {
-    fprintf(stderr, "Error: out of bound\n");
-    exit(EXIT_FAILURE);
-  }
+  assert(g);
+  assert(i < g->height);
+  assert(j < g->width);
 
   shape shape1 = game_get_piece_shape(g, i, j);
   uint pi_next, pj_next;

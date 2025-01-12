@@ -37,7 +37,8 @@ game game_copy(cgame g) {
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   assert(g1);
   assert(g2);
-  if (g1->height != g2->height || g1->width != g2->width) {
+  if (g1->height != g2->height || g1->width != g2->width ||
+      g1->wrapping != g2->wrapping) {
     return false;
   }
 
@@ -127,9 +128,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 }
 
 bool game_won(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  assert(g);
   return (game_is_well_paired(g) && game_is_connected(g));
 }
 
