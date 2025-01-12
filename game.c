@@ -20,8 +20,11 @@ game game_new(shape *shapes, direction *orientation) {
 
 game game_copy(cgame g) {
   assert(g);
-  game g_copy = game_new_empty();
+  game g_copy = game_new_empty_ext(g->width, g->height, g->wrapping);
   assert(g_copy);
+  // g_copy->redo_stack = g->redo_stack;
+  // g_copy->undo_stack = g->undo_stack;
+
   for (int i = 0; i < g->height; i++) {
     for (int j = 0; j < g->width; j++) {
       g_copy->shape[i * g->width + j] = g->shape[i * g->width + j];
@@ -77,6 +80,8 @@ shape game_get_piece_shape(cgame g, uint i, uint j) {
   assert(g != NULL);
   assert(i < g->height);
   assert(j < g->width);
+  assert(i >= 0);
+  assert(j >= 0);
   return g->shape[i * g->width + j];
 }
 

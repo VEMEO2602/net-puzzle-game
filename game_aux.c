@@ -218,21 +218,23 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   case SEGMENT:
     if (dir == d || (dir + 2) % NB_DIRS == d) {
       return true;
-    } else {
-      return false;
     }
+    return false;
   case CORNER:
     if (dir == d || (dir + 1) % NB_DIRS == d) {
       return true;
-    } else {
-      return false;
     }
+    return false;
+
   case TEE:
     if (dir == d || (dir + 1) % NB_DIRS == d || (dir + 3) % NB_DIRS == d) {
       return true;
-    } else {
-      return false;
     }
+    return false;
+
+  case CROSS:
+    return true;
+
   default:
     return false;
   }
@@ -297,6 +299,20 @@ bool game_is_well_paired(cgame g) {
 
   return true;
 }
+
+// bool game_is_well_paired(cgame g) {
+//   uint width = g->width;
+//   uint height = g->height;
+//   assert(g);
+//   for (uint i = 0; i < width; i++) {
+//     for (uint j = 0; j < height; j++) {
+//       for (direction d = NORTH; d < NB_DIRS; d++) {
+//         if (game_check_edge(g, i, j, d) == MISMATCH) return false;
+//       }
+//     }
+//   }
+//   return true;
+// }
 
 bool game_is_connected(cgame g) {
   if (g == NULL) {
