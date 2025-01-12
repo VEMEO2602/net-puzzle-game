@@ -20,7 +20,7 @@ game game_new(shape *shapes, direction *orientation) {
 
 game game_copy(cgame g) {
   assert(g);
-  game g_copy = game_new_empty_ext(g->width, g->height, g->wrapping);
+  game g_copy = game_new_empty_ext(g->height, g->width, g->wrapping);
   assert(g_copy);
   // g_copy->redo_stack = g->redo_stack;
   // g_copy->undo_stack = g->undo_stack;
