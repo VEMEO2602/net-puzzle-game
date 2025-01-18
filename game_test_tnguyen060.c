@@ -56,12 +56,15 @@ int test_game_get_piece_shape() {
   game_set_piece_shape(g, 0, 0, ENDPOINT);
   game_set_piece_shape(g, 0, 1, SEGMENT);
   game_set_piece_shape(g, 1, 0, TEE);
+  game_set_piece_shape(g, 2, 2, CROSS);
 
   shape endpoint = game_get_piece_shape(g, 0, 0);
   shape segment = game_get_piece_shape(g, 0, 1);
   shape tee = game_get_piece_shape(g, 1, 0);
+  shape cross = game_get_piece_shape(g, 2, 2);
 
-  if (endpoint == ENDPOINT && segment == SEGMENT && tee == TEE) {
+  if (endpoint == ENDPOINT && segment == SEGMENT && tee == TEE &&
+      cross == CROSS) {
     game_delete(g);
     return EXIT_SUCCESS;
   }
