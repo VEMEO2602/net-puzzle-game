@@ -1,13 +1,25 @@
 #include "game_aux.h"
 #include "game_ext.h"
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+game g_def = NULL;
+
+void cleanup(int signum) {
+  if (g_def != NULL) {
+    game_delete(g_def);
+  }
+  printf("Cleaning up before exit...\n");
+  exit(0); // Exit the program after cleanup
+}
 int main(void) {
-  game g_def = game_default();
+  g_def = game_default();
+  signal(SIGINT, cleanup);
   char c;
   int i, j;
   int check;
+
   while (!game_won(g_def)) {
     game_print(g_def);
     printf("Enter a letter (h for help):\n");

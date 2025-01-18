@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #define MAX_DISPLAY_SIZE 10
+#define UINT_MAX ((uint) - 1)
 char get_char(shape s, direction d) {
   /*|          |  N  |  E  |  S  |  W  |
   | -------- | --- | --- | --- | --- |
