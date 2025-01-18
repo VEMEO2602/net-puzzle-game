@@ -4,18 +4,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-game g_def = NULL;
+game g_def = NULL; // xoa nhung cai nay di neu ko dc diem cao
 
-void cleanup(int signum) {
-  if (g_def != NULL) {
-    game_delete(g_def);
-  }
-  printf("Cleaning up before exit...\n");
-  exit(0); // Exit the program after cleanup
-}
+void cleanup(int signum) { //
+  if (g_def != NULL) {     //
+    game_delete(g_def);    //
+  } //
+} // tat ca may cai gach
+
 int main(void) {
-  g_def = game_default();
-  signal(SIGINT, cleanup);
+  g_def = game_default();  // doi lai thanh game g_def
+  signal(SIGINT, cleanup); // bo cai nay
   char c;
   int i, j;
   int check;
