@@ -7,50 +7,44 @@
 #include <stdlib.h>
 #define MAX_DISPLAY_SIZE 10
 
-char get_char(shape s, direction d) {
-  /*|          |  N  |  E  |  S  |  W  |
-  | -------- | --- | --- | --- | --- |
-  | endpoint |  ^  |  >  |  v  |  <  |
-  | segment  |  |  |  -  |  |  |  -  |
-  | corner   |  L  |  J  |  ┐    |  7  |
-  | tee      |  T  |  F  |  n  |  t  |*/
-  char c = ' ';
+wchar_t get_char(shape s, direction d) {
+  wchar_t c = L' '; // Use wide char for multi-byte characters
   if (s == ENDPOINT) {
     switch (d) {
     case NORTH:
-      c = '^';
+      c = L'^';
       break;
     case EAST:
-      c = '>';
+      c = L'>';
       break;
     case SOUTH:
-      c = 'v';
+      c = L'v';
       break;
     case WEST:
-      c = '<';
+      c = L'<';
       break;
     default:
       break;
     }
   } else if (s == SEGMENT) {
     if (d == NORTH || d == SOUTH) {
-      c = '|';
+      c = L'|';
     } else if (d == EAST || d == WEST) {
-      c = '-';
+      c = L'-';
     }
   } else if (s == CORNER) {
     switch (d) {
     case NORTH:
-      c = 'L';
+      c = L'L';
       break;
     case EAST:
-      c = '┌';
+      c = L'┌';
       break;
     case SOUTH:
-      c = '┐';
+      c = L'┐';
       break;
     case WEST:
-      c = '┘';
+      c = L'┘';
       break;
     default:
       break;
@@ -58,22 +52,22 @@ char get_char(shape s, direction d) {
   } else if (s == TEE) {
     switch (d) {
     case NORTH:
-      c = 'T';
+      c = L'T';
       break;
     case EAST:
-      c = '├';
+      c = L'├';
       break;
     case SOUTH:
-      c = '┬';
+      c = L'┬';
       break;
     case WEST:
-      c = '┤';
+      c = L'┤';
       break;
     default:
       break;
     }
   } else if (s == CROSS) {
-    c = '┼';
+    c = L'┼';
   }
   return c;
 }
@@ -83,27 +77,28 @@ void game_print(cgame g) {
       (g->height > MAX_DISPLAY_SIZE) ? MAX_DISPLAY_SIZE : g->height;
   uint max_width = (g->width > MAX_DISPLAY_SIZE) ? MAX_DISPLAY_SIZE : g->width;
 
-  printf("     ");
+  wprintf(L"     ");
   for (uint j = 0; j < max_width; j++)
-    printf("%d ", j);
-  printf("\n");
-  printf("     ");
+    wprintf(L"%d ", j);
+  wprintf(L"\n");
+  wprintf(L"     ");
   for (uint j = 0; j < max_width; j++)
-    printf("--");
-  printf("\n");
+    wprintf(L"--");
+  wprintf(L"\n");
   for (uint i = 0; i < max_height; i++) {
-    printf("  %d |", i);
+    wprintf(L"  %d |", i);
     for (uint j = 0; j < max_width; j++) {
-      char c = get_char(game_get_piece_shape(g, i, j),
-                        game_get_piece_orientation(g, i, j));
-      printf("%c ", c);
+      wchar_t c = get_char(game_get_piece_shape(g, i, j),
+                           game_get_piece_orientation(g, i, j));
+      wprintf(L"%lc ", c);
     }
-    printf("|\n");
+    wprintf(L"|\n");
   }
-  printf("     ");
+
+  wprintf(L"     ");
   for (uint j = 0; j < max_width; j++)
-    printf("--");
-  printf("\n");
+    wprintf(L"--");
+  wprintf(L"\n");
 }
 
 static shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE] = {
