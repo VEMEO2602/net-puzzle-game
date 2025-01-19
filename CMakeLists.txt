@@ -5,7 +5,7 @@ include(CTest)
 enable_testing()
 
 link_directories(${CMAKE_SOURCE_DIR})
-set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
+set(CMAKE_C_FLAGS "-std=c99 -g -Wall --coverage")
 
 add_executable(game_text game_text.c)
 add_executable(game_test_qdao001 game_test_qdao001.c)
