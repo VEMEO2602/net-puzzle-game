@@ -12,7 +12,7 @@ char get_char(shape s, direction d) {
   | -------- | --- | --- | --- | --- |
   | endpoint |  ^  |  >  |  v  |  <  |
   | segment  |  |  |  -  |  |  |  -  |
-  | corner   |  L  |  J  |  r  |  7  |
+  | corner   |  L  |  J  |  ┐    |  7  |
   | tee      |  T  |  F  |  n  |  t  |*/
   char c = ' ';
   if (s == ENDPOINT) {
@@ -44,13 +44,13 @@ char get_char(shape s, direction d) {
       c = 'L';
       break;
     case EAST:
-      c = 'J';
+      c = '┌';
       break;
     case SOUTH:
-      c = 'r';
+      c = '┐';
       break;
     case WEST:
-      c = '7';
+      c = '┘';
       break;
     default:
       break;
@@ -61,17 +61,19 @@ char get_char(shape s, direction d) {
       c = 'T';
       break;
     case EAST:
-      c = 'F';
+      c = '├';
       break;
     case SOUTH:
-      c = 'n';
+      c = '┬';
       break;
     case WEST:
-      c = 't';
+      c = '┤';
       break;
     default:
       break;
     }
+  } else if (s == CROSS) {
+    c = '┼';
   }
   return c;
 }
@@ -118,15 +120,15 @@ static direction directions[DEFAULT_SIZE][DEFAULT_SIZE] = {
     {EAST, WEST, SOUTH, EAST, SOUTH}};
 
 game game_default(void) {
-  game g = game_new(default_shape, directions);
-  /*for (int i = 0; i < DEFAULT_SIZE; i++) {
+
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       shape shap = default_shape[i][j];
       direction dir = directions[i][j];
       game_set_piece_shape(g, i, j, shap);
       game_set_piece_orientation(g, i, j, dir);
     }
-  }*/
+  }
   return g;
 }
 // sua default
