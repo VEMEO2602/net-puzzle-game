@@ -1,6 +1,8 @@
 #include "game_aux.h"
 #include "game.h"
 #include "game_struct.h"
+#include <wchar.h>
+
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
