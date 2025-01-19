@@ -118,19 +118,18 @@ static direction directions[DEFAULT_SIZE][DEFAULT_SIZE] = {
     {EAST, WEST, SOUTH, EAST, SOUTH}};
 
 game game_default(void) {
-  game g = game_new_empty();
-
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
+  game g = game_new(default_shape, directions);
+  /*for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       shape shap = default_shape[i][j];
       direction dir = directions[i][j];
       game_set_piece_shape(g, i, j, shap);
       game_set_piece_orientation(g, i, j, dir);
     }
-  }
-
+  }*/
   return g;
 }
+// sua default
 
 game game_default_solution(void) {
   direction dir[DEFAULT_SIZE][DEFAULT_SIZE] = {
