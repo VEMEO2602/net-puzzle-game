@@ -4,17 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-game g_def = NULL; // xoa nhung cai nay di neu ko dc diem cao
-
-void cleanup(int signum) { //
-  if (g_def != NULL) {     //
-    game_delete(g_def);    //
-  } //
-} // tat ca may cai gach
-
 int main(void) {
-  g_def = game_default();  // doi lai thanh game g_def
-  signal(SIGINT, cleanup); // bo cai nay
+  game g_def = game_default(); // doi lai thanh game g_def
   char c;
   int i, j;
   int check;

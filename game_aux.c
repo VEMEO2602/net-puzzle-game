@@ -163,6 +163,10 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
   if (i >= g->height || j >= g->width) {
     fprintf(stderr, "Error: Input coordinates out of bounds (i=%u, j=%u).\n", i,
             j);
+    if (pi_next)
+      *pi_next = UINT_MAX;
+    if (pj_next)
+      *pj_next = UINT_MAX;
     return false;
   }
 
@@ -192,9 +196,9 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
     return false;
   }
   if (!g->wrapping && (*pi_next == UINT_MAX || *pj_next == UINT_MAX)) {
-    fprintf(stderr,
+    /*fprintf(stderr,
             "Error: Adjacent square out of bounds (pi_next=%u, pj_next=%u).\n",
-            *pi_next, *pj_next);
+            *pi_next, *pj_next);*/
     return false;
   }
 
@@ -248,7 +252,11 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   uint pi_next, pj_next;
 
   if (!game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-    return NOEDGE;
+    if (game_has_half_edge(g, i, j, d)) {
+      return MISMATCH;
+    } else {
+      return NOEDGE;
+    }
   }
 
   shape shape2 = game_get_piece_shape(g, pi_next, pj_next);
