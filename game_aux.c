@@ -1,12 +1,11 @@
 #include "game_aux.h"
 #include "game.h"
 #include "game_struct.h"
-#include <wchar.h>
-
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <wchar.h>
 #define MAX_DISPLAY_SIZE 10
 
 wchar_t get_char(shape s, direction d) {
@@ -117,7 +116,7 @@ static direction directions[DEFAULT_SIZE][DEFAULT_SIZE] = {
     {EAST, WEST, SOUTH, EAST, SOUTH}};
 
 game game_default(void) {
-
+  game g = game_new_empty();
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       shape shap = default_shape[i][j];
@@ -129,6 +128,7 @@ game game_default(void) {
   return g;
 }
 // sua default
+// why can't i commit
 
 game game_default_solution(void) {
   direction dir[DEFAULT_SIZE][DEFAULT_SIZE] = {
