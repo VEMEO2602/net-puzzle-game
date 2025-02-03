@@ -9,7 +9,17 @@
 #define __GAME_AUX_H__
 
 #include "game.h"
+#define DN NORTH
+#define DE EAST
+#define DS SOUTH
+#define DW WEST
 
+#define SE EMPTY
+#define SN ENDPOINT
+#define SS SEGMENT
+#define SC CORNER
+#define ST TEE
+#define SX CROSS
 /**
  * @brief Prints a game as text on the standard output stream.
  * @details The different squares are respectively displayed as text, as
@@ -103,6 +113,7 @@ bool game_is_well_paired(cgame g);
  * is a path between any two non-empty pieces.
  * @param g the game
  * @pre @p g must be a valid pointer toward a game structure.
+ * @pre The game @p g is assumed to be well paired.
  * @return true if the game is connected, false otherwise
  */
 bool game_is_connected(cgame g);

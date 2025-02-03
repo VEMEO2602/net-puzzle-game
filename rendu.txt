@@ -1,2 +1,0 @@
-REPOSITORY: https://gitlab.emi.u-bordeaux.fr/pt2/teams/net-c12
-COMMIT: 8e1ca695267650d792521666b959e3d5ec7b4c49

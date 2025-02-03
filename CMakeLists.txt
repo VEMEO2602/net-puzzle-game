@@ -58,4 +58,3 @@ add_test(test_tnguyen060_test_game_nb_cols ./game_test_tnguyen060 game_nb_cols)
 add_test(test_tnguyen060_test_game_is_wrapping ./game_test_tnguyen060 game_is_wrapping)
 add_test(test_tnguyen060_test_game_undo ./game_test_tnguyen060 game_undo)
 add_test(test_tnguyen060_test_game_redo ./game_test_tnguyen060 game_redo)
-

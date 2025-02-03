@@ -3,7 +3,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include "game.h"
 int main(void) {
   game g_def = game_default(); // doi lai thanh game g_def
   char c;

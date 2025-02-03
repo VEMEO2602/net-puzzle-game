@@ -1,395 +1,288 @@
+/**
+ * @file game_aux.c
+ * @copyright University of Bordeaux. All rights reserved, 2024.
+ **/
+
 #include "game_aux.h"
-#include "game.h"
-#include "game_struct.h"
+
 #include <assert.h>
-#include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <wchar.h>
-#define MAX_DISPLAY_SIZE 10
 
-wchar_t get_char(shape s, direction d) {
-  wchar_t c = L' '; // Use wide char for multi-byte characters
-  if (s == ENDPOINT) {
-    switch (d) {
-    case NORTH:
-      c = L'^';
-      break;
-    case EAST:
-      c = L'>';
-      break;
-    case SOUTH:
-      c = L'v';
-      break;
-    case WEST:
-      c = L'<';
-      break;
-    default:
-      break;
-    }
-  } else if (s == SEGMENT) {
-    if (d == NORTH || d == SOUTH) {
-      c = L'|';
-    } else if (d == EAST || d == WEST) {
-      c = L'-';
-    }
-  } else if (s == CORNER) {
-    switch (d) {
-    case NORTH:
-      c = L'L';
-      break;
-    case EAST:
-      c = L'┌';
-      break;
-    case SOUTH:
-      c = L'┐';
-      break;
-    case WEST:
-      c = L'┘';
-      break;
-    default:
-      break;
-    }
-  } else if (s == TEE) {
-    switch (d) {
-    case NORTH:
-      c = L'T';
-      break;
-    case EAST:
-      c = L'├';
-      break;
-    case SOUTH:
-      c = L'┬';
-      break;
-    case WEST:
-      c = L'┤';
-      break;
-    default:
-      break;
-    }
-  } else if (s == CROSS) {
-    c = L'┼';
-  }
-  return c;
-}
-void game_print(cgame g) {
+#include "game.h"
+#include "game_ext.h"
+#include "game_private.h"
+#include "game_struct.h"
+
+/* ************************************************************************** */
+
+
+
+/* ************************************************************************** */
+/*                             DEFAULT GAME                                   */
+/* ************************************************************************** */
+
+static shape default_p[] = {
+    SC, SN, SN, SC, SN, /* row 0 */
+    ST, ST, ST, ST, ST, /* row 1 */
+    SN, SN, ST, SN, SS, /* row 2 */
+    SN, ST, ST, SC, SS, /* row 3 */
+    SN, ST, SN, SN, SN, /* row 4 */
+};
+
+static direction default_o[] = {
+    DW, DN, DW, DN, DS, /* row 0 */
+    DS, DW, DN, DE, DE, /* row 1 */
+    DE, DN, DW, DW, DE, /* row 2 */
+    DS, DS, DN, DW, DN, /* row 3 */
+    DE, DW, DS, DE, DS, /* row 4 */
+};
+
+static direction default_s[] = {
+    DE, DW, DE, DS, DS, /* row 0 */
+    DE, DS, DS, DN, DW, /* row 1 */
+    DN, DN, DE, DW, DS, /* row 2 */
+    DE, DS, DN, DS, DN, /* row 3 */
+    DE, DN, DW, DN, DN, /* row 4 */
+};
+
+/* ************************************************************************** */
+
+game game_default(void) { return game_new(default_p, default_o); }
+
+/* ************************************************************************** */
+
+game game_default_solution(void) { return game_new(default_p, default_s); }
+
+/* ************************************************************************** */
+
+void game_print(cgame g)
+{
   assert(g);
-  uint max_height =
-      (g->height > MAX_DISPLAY_SIZE) ? MAX_DISPLAY_SIZE : g->height;
-  uint max_width = (g->width > MAX_DISPLAY_SIZE) ? MAX_DISPLAY_SIZE : g->width;
-
-  wprintf(L"     ");
-  for (uint j = 0; j < max_width; j++)
-    wprintf(L"%d ", j);
-  wprintf(L"\n");
-  wprintf(L"     ");
-  for (uint j = 0; j < max_width; j++)
-    wprintf(L"--");
-  wprintf(L"\n");
-  for (uint i = 0; i < max_height; i++) {
-    wprintf(L"  %d |", i);
-    for (uint j = 0; j < max_width; j++) {
-      wchar_t c = get_char(game_get_piece_shape(g, i, j),
-                           game_get_piece_orientation(g, i, j));
-      wprintf(L"%lc ", c);
+  printf("     ");
+  for (uint j = 0; j < game_nb_cols(g); j++) printf("%d ", j);
+  printf("\n");
+  printf("     ");
+  for (uint j = 0; j < 2 * game_nb_cols(g); j++) printf("-");
+  printf("\n");
+  for (uint i = 0; i < game_nb_rows(g); i++) {
+    printf("  %d |", i);
+    for (uint j = 0; j < game_nb_cols(g); j++) {
+      shape s = game_get_piece_shape(g, i, j);
+      direction d = game_get_piece_orientation(g, i, j);
+      char* ch = _square2str(s, d);
+      printf("%s ", ch);
     }
-    wprintf(L"|\n");
+    printf("|\n");
   }
-
-  wprintf(L"     ");
-  for (uint j = 0; j < max_width; j++)
-    wprintf(L"--");
-  wprintf(L"\n");
+  printf("     ");
+  for (uint j = 0; j < 2 * game_nb_cols(g); j++) printf("-");
+  printf("\n");
 }
 
-static shape default_shape[DEFAULT_SIZE][DEFAULT_SIZE] = {
-    {CORNER, ENDPOINT, ENDPOINT, CORNER, ENDPOINT},
-    {TEE, TEE, TEE, TEE, TEE},
-    {ENDPOINT, ENDPOINT, TEE, ENDPOINT, SEGMENT},
-    {ENDPOINT, TEE, TEE, CORNER, SEGMENT},
-    {ENDPOINT, TEE, ENDPOINT, ENDPOINT, ENDPOINT}};
-static direction directions[DEFAULT_SIZE][DEFAULT_SIZE] = {
-    {WEST, NORTH, WEST, NORTH, SOUTH},
-    {SOUTH, WEST, NORTH, EAST, EAST},
-    {EAST, NORTH, WEST, WEST, EAST},
-    {SOUTH, SOUTH, NORTH, WEST, NORTH},
-    {EAST, WEST, SOUTH, EAST, SOUTH}};
+/* ************************************************************************** */
 
-game game_default(void) {
-  game g = game_new_empty();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      shape shap = default_shape[i][j];
-      direction dir = directions[i][j];
-      game_set_piece_shape(g, i, j, shap);
-      game_set_piece_orientation(g, i, j, dir);
-    }
-  }
-  return g;
-}
-// sua default
-// why can't i commit
+int DIR2OFFSET[][2] = {
+    [NORTH] = {-1, 0},
+    [EAST] = {0, 1},
+    [SOUTH] = {1, 0},
+    [WEST] = {0, -1},
+};
 
-game game_default_solution(void) {
-  direction dir[DEFAULT_SIZE][DEFAULT_SIZE] = {
-      {EAST, WEST, EAST, SOUTH, SOUTH},
-      {EAST, SOUTH, SOUTH, NORTH, WEST},
-      {NORTH, NORTH, EAST, WEST, SOUTH},
-      {EAST, SOUTH, NORTH, SOUTH, NORTH},
-      {EAST, NORTH, WEST, NORTH, NORTH}};
+/* ************************************************************************** */
 
-  game g = game_new_empty();
-  if (g == NULL) {
-    fprintf(stderr, "failed to create new game");
-    exit(EXIT_FAILURE);
-  }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      g->direction[i * DEFAULT_SIZE + j] = dir[i][j];
-      g->shape[i * DEFAULT_SIZE + j] = default_shape[i][j];
-    }
-  }
-  return g;
-}
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,  //
+                             uint* pi_next, uint* pj_next)
+{
+  assert(g);
+  assert(i < g->nb_rows);
+  assert(j < g->nb_cols);
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint *pi_next, uint *pj_next) {
-  if (g == NULL || pi_next == NULL || pj_next == NULL) {
-    fprintf(stderr, "Error: Invalid input parameters.\n");
-    return false;
-  }
-  if (i >= g->height || j >= g->width) {
-    fprintf(stderr, "Error: Input coordinates out of bounds (i=%u, j=%u).\n", i,
-            j);
-    if (pi_next)
-      *pi_next = UINT_MAX;
-    if (pj_next)
-      *pj_next = UINT_MAX;
-    return false;
+  // convert direction to offset
+  int i_offset = DIR2OFFSET[d][0];
+  int j_offset = DIR2OFFSET[d][1];
+
+  // move to the next square in a given direction
+  int ii = i + i_offset;
+  int jj = j + j_offset;
+
+  if (game_is_wrapping(g)) {
+    ii = (ii + game_nb_rows(g)) % game_nb_rows(g);
+    jj = (jj + game_nb_cols(g)) % game_nb_cols(g);
   }
 
-  switch (d) {
-  case NORTH:
-    *pi_next = (i == 0) ? (g->wrapping ? g->height - 1 : UINT_MAX) : i - 1;
-    *pj_next = j;
-    break;
+  // check if next square at (ii,jj) is out of grid
+  if (ii < 0 || ii >= (int)g->nb_rows) return false;
+  if (jj < 0 || jj >= (int)g->nb_cols) return false;
 
-  case SOUTH:
-    *pi_next = (i == g->height - 1) ? (g->wrapping ? 0 : UINT_MAX) : i + 1;
-    *pj_next = j;
-    break;
-
-  case WEST:
-    *pi_next = i;
-    *pj_next = (j == 0) ? (g->wrapping ? g->width - 1 : UINT_MAX) : j - 1;
-    break;
-
-  case EAST:
-    *pi_next = i;
-    *pj_next = (j == g->width - 1) ? (g->wrapping ? 0 : UINT_MAX) : j + 1;
-    break;
-
-  default:
-    fprintf(stderr, "Error: Invalid direction.\n");
-    return false;
-  }
-  if (!g->wrapping && (*pi_next == UINT_MAX || *pj_next == UINT_MAX)) {
-    /*fprintf(stderr,
-            "Error: Adjacent square out of bounds (pi_next=%u, pj_next=%u).\n",
-            *pi_next, *pj_next);*/
-    return false;
-  }
+  *pi_next = ii;
+  *pj_next = jj;
 
   return true;
 }
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  assert(g);
-  assert(i < g->height);
-  assert(j < g->width);
-  shape p = game_get_piece_shape(g, i, j);
-  direction dir = game_get_piece_orientation(g, i, j);
-  if (p == EMPTY || dir < 0 || dir >= NB_DIRS) {
-    return false;
-  }
+/* ************************************************************************** */
 
-  switch (p) {
-  case ENDPOINT:
-    return (dir == d);
-  case SEGMENT:
-    if (dir == d || (dir + 2) % NB_DIRS == d) {
+#define OPPOSITE_DIR(d) ((d + 2) % NB_DIRS)
+#define NEXT_DIR_CW(d) ((d + 1) % NB_DIRS)
+#define NEXT_DIR_CCW(d) ((d + 3) % NB_DIRS)
+
+static bool has_half_edge(shape s, direction o, direction d)
+{
+  switch (s) {
+    case EMPTY:
+      return false;
+    case ENDPOINT:
+      return (d == o);
+    case SEGMENT:
+      return (d == o || d == OPPOSITE_DIR(o));
+    case TEE:
+      return (d != OPPOSITE_DIR(o));
+    case CORNER:
+      return (d == o || d == NEXT_DIR_CW(o));
+    case CROSS:
       return true;
-    }
-    return false;
-  case CORNER:
-    if (dir == d || (dir + 1) % NB_DIRS == d) {
-      return true;
-    }
-    return false;
-
-  case TEE:
-    if (dir == d || (dir + 1) % NB_DIRS == d || (dir + 3) % NB_DIRS == d) {
-      return true;
-    }
-    return false;
-
-  case CROSS:
-    return true;
-
-  default:
-    return false;
+    default:
+      assert(true);
+      return false;
   }
 }
 
-edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+/* ************************************************************************** */
+
+bool game_has_half_edge(cgame g, uint i, uint j, direction d)
+{
   assert(g);
-  assert(i < g->height);
-  assert(j < g->width);
-
-  shape shape1 = game_get_piece_shape(g, i, j);
-  uint pi_next, pj_next;
-
-  if (!game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next)) {
-    if (game_has_half_edge(g, i, j, d)) {
-      return MISMATCH;
-    } else {
-      return NOEDGE;
-    }
-  }
-
-  shape shape2 = game_get_piece_shape(g, pi_next, pj_next);
-  if (shape1 == EMPTY) {
-    if (game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS) == true) {
-      return MISMATCH;
-    }
-    return NOEDGE;
-  }
-  if (shape2 == EMPTY) {
-    if (game_has_half_edge(g, i, j, d) == true) {
-      return MISMATCH;
-    }
-    return NOEDGE;
-  }
-
-  bool has_half_edge1 = game_has_half_edge(g, i, j, d);
-  bool has_half_edge2 =
-      game_has_half_edge(g, pi_next, pj_next, (d + 2) % NB_DIRS);
-
-  if (has_half_edge1 && has_half_edge2) {
-    return MATCH;
-  } else if (!has_half_edge1 && !has_half_edge2) {
-    return NOEDGE;
-  } else {
-    return MISMATCH;
-  }
+  assert(i < g->nb_rows);
+  assert(j < g->nb_cols);
+  assert(d >= 0 && d < NB_DIRS);
+  shape s = game_get_piece_shape(g, i, j);
+  direction o = game_get_piece_orientation(g, i, j);
+  return has_half_edge(s, o, d);
 }
 
-bool game_is_well_paired(cgame g) {
-  if (g == NULL) {
-    return false;
+/* ************************************************************************** */
+
+edge_status game_check_edge(cgame g, uint i, uint j, direction d)
+{
+  bool he = game_has_half_edge(g, i, j, d);
+  uint nexti, nextj;
+  bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
+
+  /* The status can be simply computed based on the number of half-hedges:
+   *  - 0: no edge
+   *  - 1: mismatched edge
+   *  - 2: well-matched edge
+   */
+
+  edge_status status = NOEDGE;
+  if (he) status += 1;
+  if (next) {
+    bool nexthe = game_has_half_edge(g, nexti, nextj, OPPOSITE_DIR(d));
+    if (nexthe) status += 1;
   }
-  for (uint i = 0; i < g->height; i++) {
-    for (uint j = 0; j < g->width; j++) {
-      if (g->shape[i * g->width + j] != EMPTY) {
-        if (game_check_edge(g, i, j, NORTH) == MISMATCH ||
-            game_check_edge(g, i, j, EAST) == MISMATCH ||
-            game_check_edge(g, i, j, SOUTH) == MISMATCH ||
-            game_check_edge(g, i, j, WEST) == MISMATCH) {
-          return false;
+
+  return status;
+}
+
+/* ************************************************************************** */
+
+static bool _mismatched(cgame g, uint i, uint j, direction d)
+{
+  edge_status status = game_check_edge(g, i, j, d);
+  return status == MISMATCH;
+}
+
+/* ************************************************************************** */
+
+// check if the game is well paired, ie. there is no edge mismatch
+bool game_is_well_paired(cgame g)
+{
+  for (uint i = 0; i < game_nb_rows(g); i++)
+    for (uint j = 0; j < game_nb_cols(g); j++)
+      for (direction d = 0; d < NB_DIRS; d++) {
+        if (_mismatched(g, i, j, d)) return false;
+      }
+  return true;
+}
+
+/* ************************************************************************** */
+
+/* square colors used in BFS algorithm */
+typedef enum {
+  WHITE, /* square not yet visited  */
+  GRAY,  /* square partially visited */
+  BLACK, /* square fully visited (included all its neighbors) */
+} bfscolor;
+
+bool game_is_connected(cgame g)
+{
+  /* In this algorithm, we assume all pieces are well paired (no edge mismatch).
+   */
+
+  assert(g);
+  uint nb_cols = g->nb_cols;
+  uint nb_rows = g->nb_rows;
+
+  // check precondition, but it should be already checked by the caller!
+  if (!game_is_well_paired(g)) return false;
+
+  /* initialize visited array */
+  bfscolor visited[nb_rows][nb_cols];
+  for (uint i = 0; i < nb_rows; i++)
+    for (uint j = 0; j < nb_cols; j++) {
+      shape s = game_get_piece_shape(g, i, j);
+      visited[i][j] = WHITE;
+      if (s == EMPTY) visited[i][j] = BLACK;
+    }
+
+  /* lookup for a first square to start BFS */
+  bool start_found = false;
+  for (uint i = 0; i < nb_rows; i++)
+    for (uint j = 0; j < nb_cols; j++) {
+      if (visited[i][j] == WHITE && !start_found) {
+        visited[i][j] = GRAY;
+        start_found = true;
+      }
+    }
+
+  /* BFS Algorithm */
+  bool new_visited = false;
+  do {
+    new_visited = false;
+    for (uint i = 0; i < nb_rows; i++)
+      for (uint j = 0; j < nb_cols; j++)
+        /* if the square (i,j) has been already visited, then we mark all its
+         * connected neighbors as visited...  */
+        if (visited[i][j] == GRAY) {
+          for (direction d = 0; d < NB_DIRS; d++) {
+            if (!game_has_half_edge(g, i, j, d)) continue;
+            uint nexti, nextj;
+            bool next = game_get_ajacent_square(g, i, j, d, &nexti, &nextj);
+            assert(next); /* Always true if the game is well paired! */
+            edge_status es = game_check_edge(g, i, j, d);
+            assert(es == MATCH); /* Always true... */
+
+            if (visited[nexti][nextj] == WHITE) {
+              visited[nexti][nextj] = GRAY;
+              new_visited = true;
+            }
+          }
+          /* now, we will not come back to this square... */
+          visited[i][j] = BLACK;
         }
-      }
-    }
-  }
+  } while (new_visited == true);
 
-  return true;
-}
-
-// bool game_is_well_paired(cgame g) {
-//   uint width = g->width;
-//   uint height = g->height;
-//   assert(g);
-//   for (uint i = 0; i < width; i++) {
-//     for (uint j = 0; j < height; j++) {
-//       for (direction d = NORTH; d < NB_DIRS; d++) {
-//         if (game_check_edge(g, i, j, d) == MISMATCH) return false;
-//       }
-//     }
-//   }
-//   return true;
-// }
-
-bool game_is_connected(cgame g) {
-  if (g == NULL) {
-    return false;
-  }
-
-  bool is_square_visited[g->height][g->width];
-  for (uint i = 0; i < g->height; i++) {
-    for (uint j = 0; j < g->width; j++) {
-      is_square_visited[i][j] = false;
-    }
-  }
-
-  int row_offsets[] = {-1, 0, 1, 0};    // Changes in row
-  int column_offsets[] = {0, 1, 0, -1}; // Changes in column
-
-  bool is_starting_square_found = false;
-  int start_row = -1, start_column = -1;
-  for (int row = 0; row < g->height && !is_starting_square_found; row++) {
-    for (int column = 0; column < g->width && !is_starting_square_found;
-         column++) {
-      if (game_get_piece_shape(g, row, column) != EMPTY) {
-        start_row = row;
-        start_column = column;
-        is_starting_square_found = true;
-      }
-    }
-  }
-
-  if (!is_starting_square_found) {
-    return false;
-  }
-
-  queue *stack = queue_new();
-  int *start_point = malloc(2 * sizeof(int));
-  start_point[0] = start_row;
-  start_point[1] = start_column;
-  queue_push_head(stack, start_point);
-  is_square_visited[start_row][start_column] = true;
-
-  while (!queue_is_empty(stack)) {
-    int *point = queue_pop_head(stack);
-    int current_row = point[0];
-    int current_column = point[1];
-    free(point);
-
-    for (int direction = 0; direction < NB_DIRS; direction++) {
-      int neighbor_row = current_row + row_offsets[direction];
-      int neighbor_column = current_column + column_offsets[direction];
-
-      if (neighbor_row >= 0 && neighbor_row < g->height &&
-          neighbor_column >= 0 && neighbor_column < g->width &&
-          !is_square_visited[neighbor_row][neighbor_column] &&
-          game_check_edge(g, current_row, current_column, direction) == MATCH) {
-        int *new_point = malloc(2 * sizeof(int));
-        new_point[0] = neighbor_row;
-        new_point[1] = neighbor_column;
-        queue_push_head(stack, new_point);
-        is_square_visited[neighbor_row][neighbor_column] = true;
-      }
-    }
-  }
-
-  for (int row = 0; row < g->height; row++) {
-    for (int column = 0; column < g->width; column++) {
-      if (game_get_piece_shape(g, row, column) != EMPTY &&
-          !is_square_visited[row][column]) {
-        queue_free(stack);
+  // check all squares have been visited
+  for (uint i = 0; i < nb_rows; i++)
+    for (uint j = 0; j < nb_cols; j++) {
+      if (visited[i][j] != BLACK) {
         return false;
       }
     }
-  }
 
-  queue_free(stack);
   return true;
 }
+
+/* ************************************************************************** */
