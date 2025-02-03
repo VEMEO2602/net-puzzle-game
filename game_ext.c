@@ -19,9 +19,8 @@
 /*                                 GAME EXT                                   */
 /* ************************************************************************** */
 
-game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,
-                  direction* directions, bool wrapping)
-{
+game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
+                  direction *directions, bool wrapping) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
   assert(g);
   shape s = EMPTY;
@@ -30,8 +29,10 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,
   // set squares
   for (uint i = 0; i < g->nb_rows; i++)
     for (uint j = 0; j < g->nb_cols; j++) {
-      if (shapes != NULL) s = shapes[i * nb_cols + j];
-      if (directions != NULL) d = directions[i * nb_cols + j];
+      if (shapes != NULL)
+        s = shapes[i * nb_cols + j];
+      if (directions != NULL)
+        d = directions[i * nb_cols + j];
       SHAPE(g, i, j) = s;
       ORIENTATION(g, i, j) = d;
     }
@@ -41,14 +42,13 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape* shapes,
 
 /* ************************************************************************** */
 
-game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping)
-{
+game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   game g = (game)malloc(sizeof(struct game_s));
   assert(g);
   g->nb_rows = nb_rows;
   g->nb_cols = nb_cols;
   g->wrapping = wrapping;
-  g->squares = (square*)calloc(g->nb_rows * g->nb_cols, sizeof(square));
+  g->squares = (square *)calloc(g->nb_rows * g->nb_cols, sizeof(square));
   assert(g->squares);
   for (uint i = 0; i < g->nb_rows; i++)
     for (uint j = 0; j < g->nb_cols; j++) {
@@ -79,10 +79,10 @@ bool game_is_wrapping(cgame g) { return g->wrapping; }
 
 /* ************************************************************************** */
 
-void game_undo(game g)
-{
+void game_undo(game g) {
   assert(g);
-  if (_stack_is_empty(g->undo_stack)) return;
+  if (_stack_is_empty(g->undo_stack))
+    return;
   move m = _stack_pop_move(g->undo_stack);
   game_set_piece_orientation(g, m.i, m.j, m.old);
   _stack_push_move(g->redo_stack, m);
@@ -90,10 +90,10 @@ void game_undo(game g)
 
 /* ************************************************************************** */
 
-void game_redo(game g)
-{
+void game_redo(game g) {
   assert(g);
-  if (_stack_is_empty(g->redo_stack)) return;
+  if (_stack_is_empty(g->redo_stack))
+    return;
   move m = _stack_pop_move(g->redo_stack);
   game_set_piece_orientation(g, m.i, m.j, m.new);
   _stack_push_move(g->undo_stack, m);
