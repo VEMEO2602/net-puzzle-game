@@ -1,11 +1,22 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_tools.h"
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
-int main(void) {
-  game g_def = game_default(); // doi lai thanh game g_def
+int main(int argc, char *argv[]) {
+  game g_def;
+
+  if (argc == 2) {
+    g_def = game_load(argv[1]);
+    if (g_def == NULL) {
+      fprintf(stderr, "Error");
+      return EXIT_FAILURE;
+    }
+  } else {
+    g_def = game_default();
+  }
   char c;
   int i, j;
   int check;
@@ -23,6 +34,13 @@ int main(void) {
       printf("Press 'q' to quit\n");
       printf("Press 'z' to undo\n");
       printf("Press 'y' to redo\n");
+      printf("Press 's <filename>' to save game\n");
+
+    } else if (c == 's') {
+      char filename[256];
+      scanf("%s", filename);
+      game_save(g_def, filename);
+      printf("Game saved .\n");
     } else if (c == 'r') {
       game_shuffle_orientation(g_def);
       printf("You have reset the game\n");

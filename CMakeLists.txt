@@ -12,7 +12,7 @@ add_executable(game_test_qdao001 game_test_qdao001.c)
 add_executable(game_test_tnguyen060 game_test_tnguyen060.c)
 add_executable(game_test_spham game_test_spham.c)
 
-add_library(game game.c game_aux.c game_ext.c game_private.c queue.c)
+add_library(game game.c game_tools.c game_aux.c game_ext.c game_private.c queue.c)
 
 target_link_libraries(game_text game)
 target_link_libraries(game_test_tnguyen060 game)
@@ -41,6 +41,9 @@ add_test(test_spham_test_game_equal ./game_test_spham game_equal)
 add_test(test_spham_test_game_delete ./game_test_spham game_delete)
 add_test(test_spham_test_game_set_piece_shape ./game_test_spham game_set_piece_shape)
 add_test(test_spham_test_game_set_piece_orientation ./game_test_spham game_set_piece_orientation)
+add_test(test_spham_test_game_load ./game_test_spham game_load)
+add_test(test_spham_test_game_save ./game_test_spham game_save)
+
 
 add_test(test_qdao001_test_game_default ./game_test_qdao001 game_default)
 add_test(test_qdao001_test_game_default_solution ./game_test_qdao001 game_default_solution)
