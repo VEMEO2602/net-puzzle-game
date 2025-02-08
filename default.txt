@@ -1,5 +1,0 @@
-4 4 0
-CW NN NW CN 
-TS TW TN TE 
-NE NN TW NW 
-NS TS TN CW 
