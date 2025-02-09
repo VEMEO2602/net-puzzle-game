@@ -408,31 +408,30 @@ void get_random_non_null_cell(game g, uint *row, uint *col, uint nb_rows,
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra) {
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+  if (!g)
+    return NULL;
 
-  srand(time(NULL));
-  uint start_i = (((double)rand() * nb_rows) / RAND_MAX);
-  uint start_j = (((double)rand() * nb_cols) / RAND_MAX);
+  uint start_i = rand() % nb_rows;
+  uint start_j = rand() % nb_cols;
   uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
-  uint pi_next;
-  uint pj_next;
+  uint pi_next, pj_next;
 
   if (game_get_ajacent_square(g, start_i, start_j, d, &pi_next, &pj_next)) {
     game_set_piece_shape(g, start_i, start_j, ENDPOINT);
     game_set_piece_orientation(g, start_i, start_j, d);
-    game_set_piece_shape(g, pi_next, pi_next, ENDPOINT);
-    game_set_piece_orientation(g, pi_next, pi_next, (d + 2) % NB_DIRS);
+    game_set_piece_shape(g, pi_next, pj_next, ENDPOINT);
+    game_set_piece_orientation(g, pi_next, pj_next, (d + 2) % NB_DIRS);
   }
 
+  // Add remaining pieces
   uint pieces_added = 2;
-  uint max_attempts = nb_rows * nb_cols * 10;
-  while (pieces_added < nb_rows * nb_cols - nb_empty && max_attempts > 0) {
+  while (pieces_added < nb_rows * nb_cols - nb_empty) {
     uint row, col;
     get_random_non_null_cell(g, &row, &col, nb_rows, nb_cols);
     d = rand() % NB_DIRS;
 
     if (game_get_ajacent_square(g, row, col, d, &pi_next, &pj_next)) {
       if (game_get_piece_shape(g, pi_next, pj_next) != EMPTY) {
-        max_attempts--;
         continue;
       }
       bool ok = _add_edge(g, row, col, d);
@@ -441,12 +440,24 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
         game_set_piece_orientation(g, pi_next, pj_next, (d + 2) % NB_DIRS);
         pieces_added++;
       }
-      max_attempts--;
     }
   }
 
-  if (max_attempts == 0) {
-    printf("Max attempts reached, some pieces may not be placed.\n");
+  // Add cycles
+  for (uint i = 0; i < nb_extra; i++) {
+    uint row, col;
+    get_random_non_null_cell(g, &row, &col, nb_rows, nb_cols);
+    d = rand() % NB_DIRS;
+
+    if (game_get_ajacent_square(g, row, col, d, &pi_next, &pj_next)) {
+      if (game_get_piece_shape(g, pi_next, pj_next) == EMPTY) {
+        continue;
+      }
+      bool ok = _add_edge(g, row, col, d);
+      if (ok)
+        i++;
+    }
   }
+
   return g;
 }
