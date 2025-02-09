@@ -444,7 +444,8 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   }
 
   // Add cycles
-  for (uint i = 0; i < nb_extra; i++) {
+  uint i = 0;
+  while (i < nb_extra) {
     uint row, col;
     get_random_non_null_cell(g, &row, &col, nb_rows, nb_cols);
     d = rand() % NB_DIRS;
