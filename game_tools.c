@@ -321,5 +321,53 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-bool game_solve(game g);
-uint game_nb_solutions(cgame g);
+static void game_solve_rec(game g, uint pos, uint *count, bool first) {
+  int nb_cols = game_nb_cols(g);
+  int nb_rows = game_nb_rows(g);
+
+  if (pos == nb_cols * nb_rows) {
+    if (game_won(g)) {
+      (*count)++;
+      if (first)
+        return;
+    }
+    return;
+  }
+  uint posrow = pos / nb_cols;
+  uint poscol = pos % nb_cols;
+
+  if (game_get_piece_shape(g, posrow, poscol) != EMPTY) {
+    game_solve_rec(g, pos + 1, count, first);
+    return;
+  }
+
+  for (shape s = ENDPOINT; s < NB_SHAPES; s++) {
+    for (direction d = NORTH; d < NB_DIRS; d++) {
+      game_set_piece_shape(g, posrow, poscol, s);
+      game_set_piece_orientation(g, posrow, poscol, d);
+
+      game_solve_rec(g, pos + 1, count, first);
+      if (first && (*count == 1)) {
+        return;
+      }
+    }
+  }
+  game_set_piece_shape(g, posrow, poscol, EMPTY);
+}
+
+uint game_nb_solutions(cgame g) {
+  game g1 = game_copy(g);
+  uint nb = 0;
+  game_solve_rec(g1, 0, &nb, false);
+  game_delete(g1);
+  return nb;
+}
+
+bool game_solve(game g) {
+  uint nb = 0;
+  if (game_nb_solutions(g) == 0) {
+    return false;
+  }
+  game_solve_rec(g, 0, &nb, true);
+  return true;
+}
