@@ -374,6 +374,9 @@ int test_game_is_connected() {
   return EXIT_FAILURE;
 }
 
+int test_game_solve() { return 0; }
+int test_game_nb_solutions() { return 0; }
+
 int main(int argc, char *argv[]) {
   int test = EXIT_SUCCESS;
   if (argc == 2) {
@@ -393,6 +396,10 @@ int main(int argc, char *argv[]) {
       test = test_game_is_well_paired();
     } else if (strcmp(argv[1], "game_is_connected") == 0) {
       test = test_game_is_connected();
+    } else if (strcmp(argv[1], "game_solve") == 0) {
+      test = test_game_solve();
+    } else if (strcmp(argv[1], "game_nb_solutions") == 0) {
+      test = test_game_nb_solutions();
     } else {
       test = EXIT_FAILURE;
     }

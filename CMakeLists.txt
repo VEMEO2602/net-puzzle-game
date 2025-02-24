@@ -58,6 +58,8 @@ add_test(test_qdao001_test_game_has_half_edge ./game_test_qdao001 game_has_half_
 add_test(test_qdao001_test_game_check_edge ./game_test_qdao001 game_check_edge)
 add_test(test_qdao001_test_game_is_well_paired ./game_test_qdao001 game_is_well_paired)
 add_test(test_qdao001_test_game_is_connected ./game_test_qdao001 game_is_connected)
+add_test(test_qdao001_test_game_solve ./game_test_qdao001 game_solve)
+add_test(test_qdao001_test_game_nb_solutions ./game_test_qdao001 game_nb_solutions)
 
 
 add_test(test_tnguyen060_test_game_new_ext ./game_test_tnguyen060 game_new_ext)
