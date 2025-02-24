@@ -8,6 +8,8 @@ link_directories(${CMAKE_SOURCE_DIR})
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall --coverage")
 
 add_executable(game_text game_text.c)
+add_executable(game_solve game_solve.c)
+
 add_executable(game_test_qdao001 game_test_qdao001.c)
 add_executable(game_test_tnguyen060 game_test_tnguyen060.c)
 add_executable(game_test_spham game_test_spham.c)
@@ -16,6 +18,8 @@ add_executable(game_random game_random.c)
 add_library(game game.c game_tools.c game_aux.c game_ext.c game_private.c queue.c)
 
 target_link_libraries(game_text game)
+target_link_libraries(game_solve game)
+
 target_link_libraries(game_test_tnguyen060 game)
 target_link_libraries(game_test_qdao001 game)
 target_link_libraries(game_test_spham game)
