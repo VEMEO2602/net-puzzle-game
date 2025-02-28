@@ -118,13 +118,13 @@ static bool _add_edge(game g, uint i, uint j, direction d) {
 
 /* ************************************************************************** */
 
-game game_load(char *filename) {
-  if (filename == NULL) {
+game game_load(char *ame) {
+  if (ame == NULL) {
     fprintf(stderr, "failed...\n");
     return NULL;
   }
 
-  FILE *f = fopen(filename, "r");
+  FILE *f = fopen(ame, "r");
   if (f == NULL) {
     fprintf(stderr, "failed...\n");
     return NULL;
@@ -191,8 +191,8 @@ game game_load(char *filename) {
   return g;
 }
 
-void game_save(cgame g, char *filename) {
-  FILE *file = fopen(filename, "w");
+void game_save(cgame g, char *ame) {
+  FILE *file = fopen(ame, "w");
   if (file == NULL) {
     fprintf(stderr, "Failed to open file for writing\n");
     exit(EXIT_FAILURE);
@@ -323,7 +323,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 /* ************************ GAME SOLVE
  * ************************************************** */
 
-static void game_solve_rec(game g, uint pos, uint *count, bool first) {
+/*static void game_solve_rec(game g, uint pos, uint *count, bool first) {
   int nb_cols = game_nb_cols(g);
   int nb_rows = game_nb_rows(g);
 
@@ -365,7 +365,7 @@ bool game_solve(game g) {
   game_solve_rec(g, 0, &nb, true);
   return true;
 }
-/* ************************************************************************** */
+
 
 uint game_nb_solutions(cgame g) {
   game g1 = game_copy(g);
@@ -373,4 +373,46 @@ uint game_nb_solutions(cgame g) {
   game_solve_rec(g1, 0, &nb, false);
   game_delete(g1);
   return nb;
+}*/
+
+/**************************************************************************** */
+
+bool printWord(game g, direction *dir) {
+  for (int i = 0; i < g->nb_rows; i++) {
+    for (int j = 0; j < g->nb_cols; j++) {
+      game_set_piece_orientation(g, i, j, dir[i * g->nb_cols + j]);
+    }
+  }
+  return game_won(g);
+}
+
+void genDirs(game g, int pos, direction *dir, unsigned long *count,
+             bool *gameWon) {
+  // Stop recursion if the game is already won
+  if (*gameWon) {
+    return;
+  }
+
+  // Stop recursive calls when all positions are filled
+  if (pos == g->nb_cols * g->nb_rows) {
+    (*count)++;
+    bool ok = printWord(g, dir);
+    if (ok) {
+      *gameWon = true; // Mark the game as won
+      for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
+        printf("%d", dir[i]);
+      }
+      printf("\n");
+    }
+    return;
+  }
+
+  // Extend current dir recursively with all possible values
+  for (int value = 0; value < 4; value++) {
+    dir[pos] = value;
+    genDirs(g, pos + 1, dir, count, gameWon);
+    if (*gameWon) {
+      return; // Stop recursion if the game is won
+    }
+  }
 }

@@ -7,8 +7,9 @@
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_tools.h"
+#define N 4
 
-static void print_usage(void) {
+/*static void print_usage(void) {
   fprintf(stderr, "Usage: game_solve <option> <input> [<output>]\n");
   fprintf(stderr, "Options:\n");
   fprintf(stderr, "  -s    Search for a solution and save it to output file\n");
@@ -69,5 +70,24 @@ int main(int argc, char *argv[]) {
   }
 
   game_delete(g);
+  return EXIT_SUCCESS;
+}*/
+
+// main don gian test phuong trinh, xong roi ghep vao cai tren kia
+int main(int argc, char *argv[]) {
+  game g = game_load(
+      "game11.sol1"); // de test thi cho cai game11.sol1 vao build nhe, case 2x2
+  direction dir[N];
+  unsigned long nbwords = 0;
+
+  // reset word
+  for (int k = 0; k < N; k++)
+    dir[k] = 0;
+
+  // generate all possible words
+  genDirs(g, 0, dir, &nbwords);
+
+  printf("=> %lu words generated (of length %d)\n", nbwords, N);
+
   return EXIT_SUCCESS;
 }
