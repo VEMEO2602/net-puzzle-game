@@ -377,10 +377,12 @@ uint game_nb_solutions(cgame g) {
 
 /**************************************************************************** */
 
-bool printWord(game g, direction *dir) {
+bool printWord(game g, direction *dir) { // can sua them: lam the nao ma ko thay
+                                         // doi trang thai cua game g luc test
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
-      game_set_piece_orientation(g, i, j, dir[i * g->nb_cols + j]);
+      game_set_piece_orientation(g, i, j,
+                                 dir[i * g->nb_cols + j]); // set to test
     }
   }
   return game_won(g);
@@ -388,17 +390,17 @@ bool printWord(game g, direction *dir) {
 
 void genDirs(game g, int pos, direction *dir, unsigned long *count,
              bool *gameWon) {
-  // Stop recursion if the game is already won
+  // stop recursion if the game is won
   if (*gameWon) {
     return;
   }
 
-  // Stop recursive calls when all positions are filled
+  // stop recursive calls if array full
   if (pos == g->nb_cols * g->nb_rows) {
     (*count)++;
     bool ok = printWord(g, dir);
     if (ok) {
-      *gameWon = true; // Mark the game as won
+      *gameWon = true; // mark  game won
       for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
         printf("%d", dir[i]);
       }
@@ -406,13 +408,14 @@ void genDirs(game g, int pos, direction *dir, unsigned long *count,
     }
     return;
   }
+  /* cant comment deo hieu sao cay vcl*/
 
-  // Extend current dir recursively with all possible values
+  // loop to gen from 0 to 3
   for (int value = 0; value < 4; value++) {
     dir[pos] = value;
     genDirs(g, pos + 1, dir, count, gameWon);
     if (*gameWon) {
-      return; // Stop recursion if the game is won
+      return; // stop recursion if game won
     }
   }
 }
