@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#define N 4
 
 // @copyright University of Bordeaux. All rights reserved, 2024.
 
@@ -379,43 +380,69 @@ uint game_nb_solutions(cgame g) {
 
 bool printWord(game g, direction *dir) { // can sua them: lam the nao ma ko thay
                                          // doi trang thai cua game g luc test
+  game g_copy = game_copy(g);
   for (int i = 0; i < g->nb_rows; i++) {
     for (int j = 0; j < g->nb_cols; j++) {
-      game_set_piece_orientation(g, i, j,
+      game_set_piece_orientation(g_copy, i, j,
                                  dir[i * g->nb_cols + j]); // set to test
     }
   }
-  return game_won(g);
+  bool ok = game_won(g_copy);
+  if (ok) {
+    game_delete(g_copy);
+    return true;
+  }
+  game_delete(g_copy);
+  return false;
 }
 
-void genDirs(game g, int pos, direction *dir, unsigned long *count,
-             bool *gameWon) {
+bool genDirs(game g, int pos, direction *dir, unsigned long *count) {
   // stop recursion if the game is won
-  if (*gameWon) {
-    return;
-  }
+  //   if (*gameWon) {
+  //     return;
+  //  }
 
   // stop recursive calls if array full
+
   if (pos == g->nb_cols * g->nb_rows) {
     (*count)++;
-    bool ok = printWord(g, dir);
-    if (ok) {
-      *gameWon = true; // mark  game won
+    if (printWord(g, dir)) {
+
+      for (int i = 0; i < g->nb_rows; i++) {
+        for (int j = 0; j < g->nb_cols; j++) {
+          game_set_piece_orientation(
+              g, i, j, dir[i * g->nb_cols + j]); // set to main game
+        }
+      }
+
       for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
-        printf("%d", dir[i]);
+        printf("%d", dir[i]); // print to test result
       }
       printf("\n");
+      return true; // return true if a solution is found
     }
-    return;
+    return false;
   }
-  /* cant comment deo hieu sao cay vcl*/
 
   // loop to gen from 0 to 3
   for (int value = 0; value < 4; value++) {
     dir[pos] = value;
-    genDirs(g, pos + 1, dir, count, gameWon);
-    if (*gameWon) {
-      return; // stop recursion if game won
-    }
+    genDirs(g, pos + 1, dir, count);
   }
+
+  return false;
+}
+
+bool game_solve(game g) {
+  direction dir[N];
+  unsigned long nbwords = 0;
+
+  // reset word
+  for (int k = 0; k < N; k++)
+    dir[k] = 0;
+
+  printf("=> %lu words generated (of length %d)\n", nbwords, N);
+
+  // generate all possible words
+  return genDirs(g, 0, dir, &nbwords);
 }
