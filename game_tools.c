@@ -378,71 +378,157 @@ uint game_nb_solutions(cgame g) {
 
 /**************************************************************************** */
 
-bool printWord(game g, direction *dir) { // can sua them: lam the nao ma ko thay
-                                         // doi trang thai cua game g luc test
+bool printWord(game g, direction *dir) {
+  if (!g || !dir)
+    return false;
+
   game g_copy = game_copy(g);
-  for (int i = 0; i < g->nb_rows; i++) {
-    for (int j = 0; j < g->nb_cols; j++) {
-      game_set_piece_orientation(g_copy, i, j,
-                                 dir[i * g->nb_cols + j]); // set to test
+  if (!g_copy)
+    return false;
+
+  // Apply orientations to copy
+  for (uint i = 0; i < g->nb_rows; i++) {
+    for (uint j = 0; j < g->nb_cols; j++) {
+      game_set_piece_orientation(g_copy, i, j, dir[i * g->nb_cols + j]);
     }
   }
+
   bool ok = game_won(g_copy);
-  if (ok) {
-    game_delete(g_copy);
-    return true;
-  }
   game_delete(g_copy);
-  return false;
+  return ok;
 }
 
-bool genDirs(game g, int pos, direction *dir, unsigned long *count) {
-  // stop recursion if the game is won
-  //   if (*gameWon) {
-  //     return;
-  //  }
+void genDirs(game g, int pos, direction *dir, uint *count, bool *found) {
+  if (!g || !dir || !count || !found)
+    return;
 
-  // stop recursive calls if array full
+  // If solution already found, stop recursion
+  if (*found)
+    return;
 
+  // Base case: we've filled all positions
   if (pos == g->nb_cols * g->nb_rows) {
     (*count)++;
     if (printWord(g, dir)) {
-
-      for (int i = 0; i < g->nb_rows; i++) {
-        for (int j = 0; j < g->nb_cols; j++) {
-          game_set_piece_orientation(
-              g, i, j, dir[i * g->nb_cols + j]); // set to main game
+      // Found solution - apply it to the game
+      for (uint i = 0; i < g->nb_rows; i++) {
+        for (uint j = 0; j < g->nb_cols; j++) {
+          game_set_piece_orientation(g, i, j, dir[i * g->nb_cols + j]);
         }
       }
-
-      for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
-        printf("%d", dir[i]); // print to test result
-      }
-      printf("\n");
-      return true; // return true if a solution is found
+      *found = true;
     }
-    return false;
+    return;
   }
 
-  // loop to gen from 0 to 3
-  for (int value = 0; value < 4; value++) {
+  // Try each direction
+  for (direction value = 0; value < NB_DIRS && !(*found); value++) {
     dir[pos] = value;
-    genDirs(g, pos + 1, dir, count);
+    genDirs(g, pos + 1, dir, count, found);
   }
-
-  return false;
 }
 
 bool game_solve(game g) {
-  direction dir[N];
-  unsigned long nbwords = 0;
+  if (!g)
+    return false;
 
-  // reset word
-  for (int k = 0; k < N; k++)
+  game g_copy = game_copy(g);
+  if (!g_copy)
+    return false;
+
+  direction *dir = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
+  if (!dir) {
+    game_delete(g_copy);
+    return false;
+  }
+
+  uint nbwords = 0;
+  bool found = false;
+
+  // Initialize directions array
+  for (int k = 0; k < g->nb_rows * g->nb_cols; k++) {
     dir[k] = 0;
+  }
 
-  printf("=> %lu words generated (of length %d)\n", nbwords, N);
+  genDirs(g, 0, dir, &nbwords, &found);
 
-  // generate all possible words
-  return genDirs(g, 0, dir, &nbwords);
+  printf("=> %d solutions generated (of length %d)\n", nbwords,
+         g->nb_rows * g->nb_cols);
+
+  if (found) {
+    // Print the solution
+    for (uint i = 0; i < g->nb_rows; i++) {
+      for (uint j = 0; j < g->nb_cols; j++) {
+        printf("%d ", game_get_piece_orientation(g, i, j));
+      }
+      printf("\n");
+    }
+  }
+
+  free(dir);
+  game_delete(g_copy);
+  return found;
+}
+
+/**************************************************************************** */
+
+void nb_genDirs(game g, int pos, direction *dir, uint *count) {
+  if (!g || !dir || !count)
+    return; // Add null checks
+
+  // Base case: array is full
+  if (pos == g->nb_cols * g->nb_rows) {
+    if (printWord(g, dir)) { // Test if current combination wins
+      (*count)++;            // Count valid solutions
+
+      // Apply winning solution to game
+      for (uint i = 0; i < g->nb_rows; i++) {
+        for (uint j = 0; j < g->nb_cols; j++) {
+          game_set_piece_orientation(g, i, j, dir[i * g->nb_cols + j]);
+        }
+      }
+
+      // Print solution found
+      printf("Solution %u: ", *count);
+      for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
+        printf("%d ", dir[i]);
+      }
+      printf("\n");
+    }
+    return;
+  }
+
+  // Try each direction (use NB_DIRS instead of hardcoded 4)
+  for (direction value = 0; value < NB_DIRS; value++) {
+    dir[pos] = value;
+    nb_genDirs(g, pos + 1, dir, count);
+  }
+}
+
+uint game_nb_solutions(cgame g) {
+  if (!g)
+    return 0; // Add null check
+
+  direction *dir = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
+  if (!dir)
+    return 0; // Handle allocation failure
+
+  uint nbwords = 0;
+  game g_side = game_copy(g);
+  if (!g_side) { // Handle copy failure
+    free(dir);
+    return 0;
+  }
+
+  // Initialize directions array
+  memset(dir, 0, g->nb_rows * g->nb_cols * sizeof(direction));
+
+  nb_genDirs(g_side, 0, dir, &nbwords);
+  printf("=> %u solutions generated (of length %u)\n", nbwords,
+         g->nb_rows * g->nb_cols);
+
+  // Clean up
+  game_delete(g_side);
+  free(dir);
+  return nbwords;
 }

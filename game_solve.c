@@ -75,19 +75,30 @@ int main(int argc, char *argv[]) {
 
 // main don gian test phuong trinh, xong roi ghep vao cai tren kia
 int main(int argc, char *argv[]) {
-  game g = game_load(
-      "game11.sol1"); // de test thi cho cai game11.sol1 vao build nhe, case 2x2
-  direction dir[N];
-  unsigned long nbwords = 0;
+  // Load game from file
+  game g = game_load("game11.sol2");
+  if (!g) {
+    fprintf(stderr, "Error: Could not load game file\n");
+    return EXIT_FAILURE;
+  }
 
-  // reset word
-  for (int k = 0; k < N; k++)
-    dir[k] = 0;
+  // Print initial game state
+  printf("Initial game state:\n");
+  game_print(g);
+  printf("\n");
 
-  // generate all possible words
-  genDirs(g, 0, dir, &nbwords);
+  // Try to solve the game
+  bool solved = game_solve(g);
+  if (solved) {
+    printf("\nSolution found:\n");
+    game_print(g);
+  } else {
+    printf("\nNo solution found!\n");
+  }
 
-  printf("=> %lu words generated (of length %d)\n", nbwords, N);
+  uint nb_solve = game_nb_solutions(g);
+  printf("Number of solutions: %u\n", nb_solve);
 
-  return EXIT_SUCCESS;
+  game_delete(g);
+  return solved ? EXIT_SUCCESS : EXIT_FAILURE;
 }
