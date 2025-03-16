@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #define N 4
 
@@ -390,6 +391,11 @@ bool printWord(game g, direction *dir) {
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g_copy, i, j, dir[i * g->nb_cols + j]);
+      if (game_check_edge(g_copy, i, j, NORTH) == MISMATCH ||
+          game_check_edge(g_copy, i, j, WEST) == MISMATCH) {
+        game_delete(g_copy);
+        return false;
+      }
     }
   }
 
