@@ -387,12 +387,18 @@ bool printWord(game g, direction *dir) {
   if (!g_copy)
     return false;
 
-  // Apply orientations to copy
+  // apply orientations to copy
   for (uint i = 0; i < g->nb_rows; i++) {
     for (uint j = 0; j < g->nb_cols; j++) {
       game_set_piece_orientation(g_copy, i, j, dir[i * g->nb_cols + j]);
-      if (game_check_edge(g_copy, i, j, NORTH) == MISMATCH ||
-          game_check_edge(g_copy, i, j, WEST) == MISMATCH) {
+      // since the orientation is added from left to right up to down only need
+      // to check WEST and NORTH
+      if (i > 0 && game_check_edge(g_copy, i, j, NORTH) == MISMATCH) {
+        game_delete(g_copy);
+        return false;
+      }
+
+      if (j > 0 && game_check_edge(g_copy, i, j, WEST) == MISMATCH) {
         game_delete(g_copy);
         return false;
       }
@@ -408,15 +414,17 @@ void genDirs(game g, int pos, direction *dir, uint *count, bool *found) {
   if (!g || !dir || !count || !found)
     return;
 
-  // If solution already found, stop recursion
   if (*found)
     return;
 
-  // Base case: we've filled all positions
+  uint row = pos / g->nb_cols;
+  uint col = pos % g->nb_cols;
+
+  // all positions filled
   if (pos == g->nb_cols * g->nb_rows) {
-    (*count)++;
     if (printWord(g, dir)) {
-      // Found solution - apply it to the game
+      (*count)++;
+      // Apply solution to original game
       for (uint i = 0; i < g->nb_rows; i++) {
         for (uint j = 0; j < g->nb_cols; j++) {
           game_set_piece_orientation(g, i, j, dir[i * g->nb_cols + j]);
@@ -427,10 +435,34 @@ void genDirs(game g, int pos, direction *dir, uint *count, bool *found) {
     return;
   }
 
+  // Skip empty pieces
+  if (game_get_piece_shape(g, row, col) == EMPTY) {
+    genDirs(g, pos + 1, dir, count, found);
+    return;
+  }
+
   // Try each direction
   for (direction value = 0; value < NB_DIRS && !(*found); value++) {
     dir[pos] = value;
-    genDirs(g, pos + 1, dir, count, found);
+    game_set_piece_orientation(g, row, col, value);
+
+    // Check if current placement is valid
+    bool valid = true;
+    for (direction d = 0; d < NB_DIRS; d++) {
+      if (game_check_edge(g, row, col, d) == MISMATCH) {
+        valid = false;
+        break;
+      }
+    }
+
+    if (valid) {
+      genDirs(g, pos + 1, dir, count, found);
+    }
+
+    // Reset if no solution found
+    if (!(*found)) {
+      game_set_piece_orientation(g, row, col, 0);
+    }
   }
 }
 
@@ -478,36 +510,74 @@ bool game_solve(game g) {
 
 /**************************************************************************** */
 
+bool isTheSame(game g, uint row, uint col) {
+  shape s = game_get_piece_shape(g, row, col);
+  return (s == SEGMENT || s == CROSS);
+}
+
 void nb_genDirs(game g, int pos, direction *dir, uint *count) {
   if (!g || !dir || !count)
-    return; // Add null checks
+    return;
 
   // Base case: array is full
   if (pos == g->nb_cols * g->nb_rows) {
-    if (printWord(g, dir)) { // Test if current combination wins
-      (*count)++;            // Count valid solutions
-
-      // Apply winning solution to game
-      for (uint i = 0; i < g->nb_rows; i++) {
-        for (uint j = 0; j < g->nb_cols; j++) {
-          game_set_piece_orientation(g, i, j, dir[i * g->nb_cols + j]);
-        }
-      }
-
-      // Print solution found
-      printf("Solution %u: ", *count);
-      for (int i = 0; i < g->nb_rows * g->nb_cols; i++) {
-        printf("%d ", dir[i]);
-      }
-      printf("\n");
+    if (printWord(g, dir)) {
+      (*count)++;
     }
     return;
   }
 
-  // Try each direction (use NB_DIRS instead of hardcoded 4)
-  for (direction value = 0; value < NB_DIRS; value++) {
-    dir[pos] = value;
+  uint row = pos / g->nb_cols;
+  uint col = pos % g->nb_cols;
+
+  // Skip empty
+  if (game_get_piece_shape(g, row, col) == EMPTY) {
     nb_genDirs(g, pos + 1, dir, count);
+    return;
+  }
+
+  // handle mirror pieces
+  if (isTheSame(g, row, col)) {
+    // SEGMENT: only try NORTH and EAST
+    // CROSS: only try NORTH
+    uint max_dirs = (game_get_piece_shape(g, row, col) == SEGMENT) ? 2 : 1;
+
+    for (direction value = 0; value < max_dirs; value++) {
+      dir[pos] = value;
+      game_set_piece_orientation(g, row, col, value);
+
+      bool valid = true;
+      // Check only NORTH and WEST edges
+      if (row > 0 && game_check_edge(g, row, col, NORTH) == MISMATCH) {
+        valid = false;
+      }
+      if (col > 0 && game_check_edge(g, row, col, WEST) == MISMATCH) {
+        valid = false;
+      }
+
+      if (valid) {
+        nb_genDirs(g, pos + 1, dir, count);
+      }
+    }
+  } else {
+    // normal pieces: try all directions
+    for (direction value = 0; value < NB_DIRS; value++) {
+      dir[pos] = value;
+      game_set_piece_orientation(g, row, col, value);
+
+      bool valid = true;
+      // check only NORTH and WEST edges
+      if (row > 0 && game_check_edge(g, row, col, NORTH) == MISMATCH) {
+        valid = false;
+      }
+      if (col > 0 && game_check_edge(g, row, col, WEST) == MISMATCH) {
+        valid = false;
+      }
+
+      if (valid) {
+        nb_genDirs(g, pos + 1, dir, count);
+      }
+    }
   }
 }
 
