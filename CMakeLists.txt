@@ -8,21 +8,27 @@ include(sdl2.cmake)
 message(STATUS "SDL2 include dir: ${SDL2_ALL_INC}")
 message(STATUS "SDL2 all libraries: ${SDL2_ALL_LIBS}")
 
+include_directories(${SDL2_ALL_INC})
+
 link_directories(${CMAKE_SOURCE_DIR})
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall --coverage")
 
 add_executable(game_text game_text.c)
 add_executable(game_solve game_solve.c)
 
+
 add_executable(game_test_qdao001 game_test_qdao001.c)
 add_executable(game_test_tnguyen060 game_test_tnguyen060.c)
 add_executable(game_test_spham game_test_spham.c)
 add_executable(game_random game_random.c)
+add_executable(model mod_main.c model.c)
 
 add_library(game game.c game_tools.c game_aux.c game_ext.c game_private.c queue.c)
 
-target_link_libraries(game_text ${SDL2_ALL_LIBS} game)
+target_link_libraries(game_text ${SDL2_ALL_LIBS} game) 
 target_link_libraries(game_solve ${SDL2_ALL_LIBS} game)
+target_link_libraries(model ${SDL2_ALL_LIBS} game m)
+
 
 target_link_libraries(game_test_tnguyen060 game)
 target_link_libraries(game_test_qdao001 game)
@@ -73,3 +79,6 @@ add_test(test_tnguyen060_test_game_nb_cols ./game_test_tnguyen060 game_nb_cols)
 add_test(test_tnguyen060_test_game_is_wrapping ./game_test_tnguyen060 game_is_wrapping)
 add_test(test_tnguyen060_test_game_undo ./game_test_tnguyen060 game_undo)
 add_test(test_tnguyen060_test_game_redo ./game_test_tnguyen060 game_redo)
+
+file(COPY misc DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+
