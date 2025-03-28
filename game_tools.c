@@ -404,6 +404,8 @@ bool printWord(game g, direction *dir) {
   return ok;
 }
 
+// idk why nb_genDirs work but this isnt working
+
 void genDirs(game g, int pos, direction *dir, uint *count, bool *found) {
   if (!g || !dir || !count || !found)
     return;
@@ -495,7 +497,7 @@ void nb_genDirs(game g, int pos, direction *dir, uint *count) {
     return;
   }
 
-  uint row = pos / g->nb_cols;
+  uint row = pos / g->nb_cols; // calculate acutal row and col from pos
   uint col = pos % g->nb_cols;
 
   // Skip empty
@@ -508,11 +510,16 @@ void nb_genDirs(game g, int pos, direction *dir, uint *count) {
   if (isTheSame(g, row, col)) {
     // SEGMENT: only try NORTH and EAST
     // CROSS: only try NORTH
-    uint max_dirs = (game_get_piece_shape(g, row, col) == SEGMENT) ? 2 : 1;
+    uint max_dirs;
+    if (game_get_piece_shape(g, row, col) == SEGMENT) {
+      max_dirs = 2;
+    } else {
+      max_dirs = 1;
+    }
 
     for (direction value = 0; value < max_dirs; value++) {
       dir[pos] = value;
-      game_set_piece_orientation(g, row, col, value);
+      game_set_piece_orientation(g, row, col, value); /// try each orientation
 
       bool valid = true;
       // Check only NORTH and WEST edges
@@ -555,11 +562,11 @@ uint game_nb_solutions(cgame g) {
 
   direction *dir = malloc(g->nb_rows * g->nb_cols * sizeof(direction));
   if (!dir)
-    return 0; // Handle allocation failure
+    return 0; // allocation failure
 
   uint nbwords = 0;
   game g_side = game_copy(g);
-  if (!g_side) { // Handle copy failure
+  if (!g_side) { // error copying game
     free(dir);
     return 0;
   }
@@ -571,7 +578,7 @@ uint game_nb_solutions(cgame g) {
   printf("=> %u solutions generated (of length %u)\n", nbwords,
          g->nb_rows * g->nb_cols);
 
-  // Clean up
+  // clean
   game_delete(g_side);
   free(dir);
   return nbwords;
