@@ -13,7 +13,25 @@
 #include "game_tools.h"
 
 #define BACKGROUND "misc/background.jpg"
-#define S_PIXEL 50
+#define S_PIXEL 78
+#define CE "misc/CE.png"
+#define CN "misc/CN.png"
+#define CS "misc/CS.png"
+#define CW "misc/CW.png"
+#define EE "misc/EE.png"
+#define EN "misc/EN.png"
+#define ES "misc/ES.png"
+#define EW "misc/EW.png"
+#define SE "misc/SE.png"
+#define SN "misc/SN.png"
+#define SS "misc/SS.png"
+#define SW "misc/SW.png"
+#define TE "misc/TE.png"
+#define TN "misc/TN.png"
+#define TS "misc/TS.png"
+#define TW "misc/TW.png"
+
+
 
 /* **************************************************************** */
 
@@ -22,6 +40,7 @@ struct Env_t {
   game g;
   int col;
   int lign;
+  SDL_Texture* grid;
 };
 
 /* **************************************************************** */
@@ -38,6 +57,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->lign = game_nb_rows(env->g);
 
   /* PUT YOUR CODE HERE TO INIT TEXTURES, ... */
+  env->grid = IMG_LoadTexture(ren, CW);
 
   env->background = IMG_LoadTexture(ren, BACKGROUND);
   if (!env->background)
@@ -51,6 +71,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
 
   /* get current window size */
+  SDL_Rect rect;
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
   float ratiow = w / ((float)env->col * S_PIXEL + S_PIXEL * 2);
@@ -76,7 +97,12 @@ SDL_SetRenderDrawColor(ren, 0, 0, 0, SDL_ALPHA_OPAQUE);  for (int i = 0; i < env
     SDL_RenderDrawLine(ren, (w / 2 - env->col / 2 * size), (i * size + h / 2 - env->lign / 2 * size),
                        ((env->col) * size + w / 2 - env->col / 2 * size), (i * size + h / 2 - env->lign / 2 * size));
   }
-
+  SDL_QueryTexture(env->grid, NULL, NULL, &rect.w, &rect.h);
+rect.w *= ratio;  // Scale texture width
+rect.h *= ratio;  // Scale texture height
+rect.x = w / 2 - env->col / 2 * size;  // Align to grid
+rect.y = h / 2 - env->lign / 2 * size; // Align to grid
+SDL_RenderCopy(ren, env->grid, NULL, &rect);
 
 }
 
