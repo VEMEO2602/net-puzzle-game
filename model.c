@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <SDL_mixer.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -38,6 +39,10 @@
 #define TS "misc/TS.png"
 #define TW "misc/TW.png"
 #define CR "misc/CR.png"
+
+
+#define MUSIC_FILE "misc/background_music.mp3"  // Change path as needed
+#define MUSIC_VOLUME 50
 
 /* **************************************************************** */
 
@@ -194,7 +199,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
       "[z] undo\n"
       "[y] redo\n"
       "[p] print\n"
-      "[e] toggle errors\n"
       "[h] help\n"
       "[q] quit\n";
 
@@ -277,10 +281,10 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   }
   if (game_won(env->g)) {
     SDL_QueryTexture(env->won, NULL, NULL, &rect.w, &rect.h);
-    rect.x = w / 3;
-    rect.y = 0;
     rect.w = rect.w * ratio;
     rect.h = rect.h * ratio;
+    rect.x = (w - rect.w) / 2;  // Center horizontally
+    rect.y = (h - rect.h) / 2;  // Center vertically
     SDL_RenderCopy(ren, env->won, NULL, &rect);
   }
 }
