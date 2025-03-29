@@ -1,13 +1,13 @@
 #include "model.h"
 #include <SDL.h>
 #include <SDL_image.h> // required to load transparent texture from PNG
-#include <SDL_ttf.h>   // required to use TTF fonts
+#include <SDL_mixer.h>
+#include <SDL_ttf.h> // required to use TTF fonts
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <SDL_mixer.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -40,8 +40,7 @@
 #define TW "misc/TW.png"
 #define CR "misc/CR.png"
 
-
-#define MUSIC_FILE "misc/background_music.mp3"  // Change path as needed
+#define MUSIC_FILE "misc/background_music.mp3" // Change path as needed
 #define MUSIC_VOLUME 50
 
 /* **************************************************************** */
@@ -283,8 +282,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     SDL_QueryTexture(env->won, NULL, NULL, &rect.w, &rect.h);
     rect.w = rect.w * ratio;
     rect.h = rect.h * ratio;
-    rect.x = (w - rect.w) / 2;  // Center horizontally
-    rect.y = (h - rect.h) / 2;  // Center vertically
+    rect.x = (w - rect.w) / 2; // Center horizontally
+    rect.y = (h - rect.h) / 2; // Center vertically
     SDL_RenderCopy(ren, env->won, NULL, &rect);
   }
 }

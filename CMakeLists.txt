@@ -21,13 +21,13 @@ add_executable(game_test_qdao001 game_test_qdao001.c)
 add_executable(game_test_tnguyen060 game_test_tnguyen060.c)
 add_executable(game_test_spham game_test_spham.c)
 add_executable(game_random game_random.c)
-add_executable(model mod_main.c model.c)
+add_executable(game_sdl game_sdl.c model.c)
 
 add_library(game game.c game_tools.c game_aux.c game_ext.c game_private.c queue.c)
 
 target_link_libraries(game_text ${SDL2_ALL_LIBS} game) 
 target_link_libraries(game_solve ${SDL2_ALL_LIBS} game)
-target_link_libraries(model ${SDL2_ALL_LIBS} game m)
+target_link_libraries(game_sdl ${SDL2_ALL_LIBS} game m)
 
 
 target_link_libraries(game_test_tnguyen060 game)
