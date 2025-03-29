@@ -45,11 +45,11 @@ struct Env_t {
   int lign;
 
   const char *help_text;
-  int ctrl;
   char *save;
   SDL_Texture **grid; // doi thanh array cua pointer grid
   SDL_Texture *text;
   SDL_Texture *title;
+  SDL_Texture *help_title;
 
   SDL_Texture *win;
 };
@@ -133,6 +133,18 @@ void reloadAll(SDL_Renderer *ren, Env *env) {
 
 Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   Env *env = malloc(sizeof(struct Env_t));
+  if (!env) {
+    return NULL;
+  }
+
+  env->background = NULL;
+  env->g = NULL;
+  env->grid = NULL;
+  env->text = NULL;
+  env->title = NULL;
+  env->help_title = NULL;
+  env->win = NULL;
+  env->save = NULL;
   if (argc == 2) {
     char *filename = argv[1];
     env->g = game_load(filename);
@@ -144,8 +156,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->col = game_nb_cols(env->g);
   env->lign = game_nb_rows(env->g);
   int size = env->col * env->lign;
-  env->ctrl = 0; // variable qui permet de savoir si ctrl a été pressé ou non
-                 // pour la commande ctrl+s
 
   env->grid = malloc(size * sizeof(SDL_Texture *)); // malloc cho grid array
   if (!env->grid)
@@ -179,7 +189,8 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
                    "Press 'u' to undo\n"
                    "Press 'y' to redo\n"
                    "Press 's <filename>' to save game\n";
-  SDL_Color pink = {255, 105, 180, 0};
+
+  SDL_Color pink = {0, 0, 0, 0};
   TTF_Font *font = TTF_OpenFont(FONT, FONTSIZE);
   if (!font)
     ERROR("TTF_OpenFont: %s\n", FONT);
@@ -190,6 +201,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
       TTF_RenderText_Blended(font, "press [h] to get help :)", pink);
   SDL_Surface *surf1 = TTF_RenderText_Blended(font1, "WINNER", pink);
   SDL_Surface *surf2 = TTF_RenderText_Blended(font, "NET", pink);
+  env->text = SDL_CreateTextureFromSurface(ren, surf);
   // free
   SDL_FreeSurface(surf);
   SDL_FreeSurface(surf1);
@@ -337,8 +349,13 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       case SDLK_q:
         return true;
       case SDLK_r:
-        printf("Everyday I' m shufflin'!\n");
+        printf("Everyday I'm shufflin'!\n");
         game_shuffle_orientation(env->g);
+        break;
+
+      case SDLK_h:
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Help",
+                                 env->help_text, win);
         break;
       }
     }
@@ -350,10 +367,39 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
 /* **************************************************************** */
 
+// SDL_Texture **grid; // doi thanh array cua pointer grid
+// SDL_Texture *text;
+// SDL_Texture *title;
+
+// SDL_Texture *win;
+
 void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  /* PUT YOUR CODE HERE TO CLEAN MEMORY */
-  SDL_DestroyTexture(env->background);
-  SDL_DestroyTexture(env->text);
+
+  if (env->grid) {
+    for (int i = 0; i < env->lign; i++) {
+      for (int j = 0; j < env->col; j++) {
+        if (env->grid[i * env->col + j]) {
+          SDL_DestroyTexture(env->grid[i * env->col + j]);
+        }
+      }
+    }
+    free(env->grid);
+  }
+
+  if (env->background)
+    SDL_DestroyTexture(env->background);
+  if (env->text)
+    SDL_DestroyTexture(env->text);
+  if (env->title)
+    SDL_DestroyTexture(env->title);
+  if (env->help_title)
+    SDL_DestroyTexture(env->help_title);
+  if (env->win)
+    SDL_DestroyTexture(env->win);
+
+  if (env->g)
+    game_delete(env->g);
+
   free(env);
 }
 
