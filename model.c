@@ -15,6 +15,7 @@
 
 #define BACKGROUND "misc/background.jpg"
 #define S_PIXEL 79
+
 #define EMP "misc/EMP.png"
 #define CE "misc/CE.png"
 #define CN "misc/CN.png"
@@ -24,9 +25,9 @@
 #define EN "misc/EN.png"
 #define ES "misc/ES.png"
 #define EW "misc/EW.png"
-#define SE "misc/SE.png"
-#define SN "misc/SN.png"
-#define SS "misc/SS.png"
+#define SEA "misc/SE.png"
+#define SNO "misc/SN.png"
+#define SSO "misc/SS.png"
 #define SW "misc/SW.png"
 #define TE "misc/TE.png"
 #define TN "misc/TN.png"
@@ -44,7 +45,7 @@ struct Env_t {
 };
 
 /* **************************************************************** */
-
+// get the square
 square get_square(game g, int i, int j) {
   square s;
   s.s = game_get_piece_shape(g, i, j);
@@ -52,6 +53,7 @@ square get_square(game g, int i, int j) {
   return s;
 }
 
+// to filter the texture my friend
 const char *get_grill_texture(int i, int j, square s) {
   switch (s.s) {
   case EMPTY:
@@ -67,11 +69,11 @@ const char *get_grill_texture(int i, int j, square s) {
       return EW;
   case SEGMENT:
     if (s.o == NORTH)
-      return SN;
+      return SNO;
     else if (s.o == SOUTH)
-      return SS;
+      return SSO;
     else if (s.o == EAST)
-      return SE;
+      return SEA;
     else
       return SW;
 
@@ -122,12 +124,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   if (!env->grid)
     ERROR("malloc: %s\n", "env->grid");
 
-  /* PUT YOUR CODE HERE TO INIT TEXTURES, ... */
-
-  for (int i = 0; i < size; i++) {
-
-    env->grid[i] = IMG_LoadTexture(ren, TW); // initialise gridwith tw
-  }
+  /* implement texture into the map */
 
   for (int i = 0; i < env->lign; i++) {
     for (int j = 0; j < env->col; j++) {
@@ -137,6 +134,11 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
       if (!env->grid[i * env->col + j])
         ERROR("IMG_LoadTexture: %s\n", get_grill_texture(i, j, s));
     }
+  }
+  for (int i = 0; i < size; i++) {
+    printf("%s\n",
+           get_grill_texture(i / env->col, i % env->col,
+                             get_square(env->g, i / env->col, i % env->col)));
   }
 
   env->background = IMG_LoadTexture(ren, BACKGROUND);
@@ -206,8 +208,39 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   if (e->type == SDL_QUIT) {
     return true;
   }
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+  float ratiow = w / ((float)env->col * S_PIXEL + S_PIXEL * 2);
+  float ratioh = h / ((float)env->lign * S_PIXEL + S_PIXEL * 2);
+  float ratio;
+  if (ratiow < ratioh) {
+    ratio = ratiow;
+  } else {
+    ratio = ratioh;
+  }
+
+  float size = S_PIXEL * ratio;
 
   /* PUT YOUR CODE HERE TO PROCESS EVENTS */
+  if (e->type == SDL_MOUSEBUTTONDOWN) {
+    SDL_Point mouse;
+    SDL_GetMouseState(&mouse.x, &mouse.y);
+    int grid_x = (mouse.x - (w / 2 - env->col / 2 * size)) / size;
+    int grid_y = (mouse.y - (h / 2 - env->lign / 2 * size)) / size;
+    if (grid_x >= 0 && grid_x < env->col && grid_y >= 0 && grid_y < env->lign) {
+      if (e->button.button == SDL_BUTTON_LEFT) {
+        game_play_move(env->g, grid_x, grid_y, 0);
+        render(win, ren, env);
+
+      } else if (e->button.button == SDL_BUTTON_RIGHT) {
+        game_play_move(env->g, grid_x, grid_y, -1);
+        render(win, ren, env);
+      }
+      SDL_RenderPresent(ren);
+    }
+  } else if (e->type == SDL_KEYDOWN) {
+    return true;
+  }
 
   return false;
 }
