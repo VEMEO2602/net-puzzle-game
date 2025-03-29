@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -36,6 +37,7 @@
 #define TN "misc/TN.png"
 #define TS "misc/TS.png"
 #define TW "misc/TW.png"
+#define CR "misc/CR.png"
 
 /* **************************************************************** */
 
@@ -107,7 +109,7 @@ const char *get_grill_texture(int i, int j, square s) {
     else
       return TW;
   case CROSS:
-    return CE;
+    return CR;
   case NB_SHAPES:
     return EMP; // default texture
   default:
@@ -310,7 +312,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     int grid_x = (mouse.y - (h / 2 - env->lign / 2 * size)) /
                  size; // no nguoc nhau dhs, test thay chay ok
 
-    if (grid_x >= 0 && grid_x < env->col && grid_y >= 0 && grid_y < env->lign) {
+    if (grid_x >= 0 && grid_x < env->lign && grid_y >= 0 && grid_y < env->col) {
       if (e->button.button == SDL_BUTTON_LEFT) {
         SDL_DestroyTexture(env->grid[grid_x * env->col + grid_y]);
 
@@ -364,13 +366,72 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       case SDLK_p:
         game_print(env->g);
         break;
+      case SDLK_n:
+        printf("Creating new random game\n");
+
+        // Delete old game and textures
+        if (env->g) {
+          game_delete(env->g);
+        }
+
+        // Free old grid textures
+        if (env->grid) {
+          for (int i = 0; i < env->lign; i++) {
+            for (int j = 0; j < env->col; j++) {
+              if (env->grid[i * env->col + j]) {
+                SDL_DestroyTexture(env->grid[i * env->col + j]);
+                env->grid[i * env->col + j] = NULL;
+              }
+            }
+          }
+          free(env->grid);
+          env->grid = NULL;
+        }
+
+        // Seed random number generator
+        srand(time(NULL));
+
+        // Random parameters (you can adjust these)
+        uint nb_rows = 5 + rand() % 4;     // 5-8 rows
+        uint nb_cols = 5 + rand() % 4;     // 5-8 columns
+        bool wrapping = (rand() % 2 == 0); // 50% chance of wrapping
+        uint nb_empty = (rand() % 5);      // 0-4 empty cells
+        uint nb_extra = (rand() % 3);      // 0-2 extra pieces
+
+        // Create new random game
+        env->g = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
+        game_shuffle_orientation(env->g);
+        // Update environment dimensions
+        env->lign = game_nb_rows(env->g);
+        env->col = game_nb_cols(env->g);
+
+        // Allocate new grid - don't use realloc since we already freed it
+        env->grid = malloc(env->lign * env->col * sizeof(SDL_Texture *));
+        if (!env->grid) {
+          ERROR("malloc: %s\n", "env->grid");
+        }
+        // Make sure change remains true so textures get reloaded
+        for (int i = 0; i < env->lign; i++) {
+          for (int j = 0; j < env->col; j++) {
+            square s = get_square(env->g, i, j);
+            env->grid[i * env->col + j] =
+                IMG_LoadTexture(ren, get_grill_texture(i, j, s));
+            if (!env->grid[i * env->col + j]) {
+              ERROR("IMG_LoadTexture: %s\n", get_grill_texture(i, j, s));
+            }
+          }
+        }
+        SDL_RenderClear(ren);
+        render(win, ren, env);
+        SDL_RenderPresent(ren);
+        break;
       }
-    }
-    if (change) {
-      reloadAll(ren, env);
-      SDL_RenderClear(ren);
-      render(win, ren, env);
-      SDL_RenderPresent(ren);
+      if (change) {
+        reloadAll(ren, env);
+        SDL_RenderClear(ren);
+        render(win, ren, env);
+        SDL_RenderPresent(ren);
+      }
     }
   }
 
