@@ -221,21 +221,35 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
   float size = S_PIXEL * ratio;
 
-  /* PUT YOUR CODE HERE TO PROCESS EVENTS */
   if (e->type == SDL_MOUSEBUTTONDOWN) {
     SDL_Point mouse;
     SDL_GetMouseState(&mouse.x, &mouse.y);
-    int grid_x = (mouse.x - (w / 2 - env->col / 2 * size)) / size;
-    int grid_y = (mouse.y - (h / 2 - env->lign / 2 * size)) / size;
+    int grid_y = (mouse.x - (w / 2 - env->col / 2 * size)) /
+                 size; // lay vio tri con tro chuot
+    int grid_x = (mouse.y - (h / 2 - env->lign / 2 * size)) /
+                 size; // no nguoc nhau dhs, test thay chay ok
+
     if (grid_x >= 0 && grid_x < env->col && grid_y >= 0 && grid_y < env->lign) {
       if (e->button.button == SDL_BUTTON_LEFT) {
-        game_play_move(env->g, grid_x, grid_y, 0);
-        render(win, ren, env);
+        SDL_DestroyTexture(env->grid[grid_x * env->col + grid_y]);
 
+        game_play_move(env->g, grid_x, grid_y, 1);
+        env->grid[grid_x * env->col + grid_y] = IMG_LoadTexture(
+            ren, get_grill_texture(grid_x, grid_y,
+                                   get_square(env->g, grid_x, grid_y)));
+
+        printf("Left click on square (%d, %d)\n", grid_x, grid_y);
+        printf("%s\n", get_grill_texture(grid_x, grid_y,
+                                         get_square(env->g, grid_x, grid_y)));
       } else if (e->button.button == SDL_BUTTON_RIGHT) {
+        SDL_DestroyTexture(env->grid[grid_x * env->col + grid_y]);
         game_play_move(env->g, grid_x, grid_y, -1);
-        render(win, ren, env);
+        env->grid[grid_x * env->col + grid_y] = IMG_LoadTexture(
+            ren, get_grill_texture(grid_x, grid_y,
+                                   get_square(env->g, grid_x, grid_y)));
       }
+      SDL_RenderClear(ren);
+      render(win, ren, env);
       SDL_RenderPresent(ren);
     }
   } else if (e->type == SDL_KEYDOWN) {
