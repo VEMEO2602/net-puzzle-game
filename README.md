@@ -1,156 +1,57 @@
-# Net
+# 🧩 Net — Projet de Jeu de Logique (LIFPROJET)
+👋 Salut ! On est une équipe de 3 étudiants en informatique :
 
-## Rules
+👨‍💻 Dao Quang Bach
 
-The game *net* is a single-player logic puzzle.
+👨‍💻 Nguyen Thanh Trung
 
-The game consists of a 5x5 grid with squares containing pieces, comparable to cables or pipes, which can be rotated by a quarter turn in the clockwise (or anti-clockwise) direction. These pieces have a certain shape (endpoint, segment, corner, or tee) and a certain orientation (N, E, S, W). Each shape consists of one or more arms, connected to the center of the square, called *half-edges*.
+👨‍💻 Pham Sy Phuc
 
-By convention, here is the representation of the pieces based on their shape and orientation that we will use.
+Pour ce projet, on a décidé de s’attaquer à une adaptation du jeu Net, un puzzle de logique inspiré de la collection de Simon Tatham. Le principe est simple à comprendre, mais pas toujours facile à résoudre 😅
 
-![](misc/pieces.png)
+## 🎯 Objectif du Jeu
+Le jeu se déroule sur une grille 5x5 où chaque case peut contenir une pièce (câble, tuyau, etc.). Ces pièces ont des formes différentes (terminaison, segment, coin, té) et peuvent être tournées dans les quatre directions (N, E, S, W).
+🌀 Le but est de faire tourner les pièces pour que toutes les connexions s’emboîtent parfaitement et forment un réseau cohérent.
 
-Here is the text representation of the pieces, to allow for display in a Linux terminal.
+💡 Dans notre version, on a modifié deux règles par rapport au jeu original :
 
-```
-|          |  N  |  E  |  S  |  W  |
-| -------- | --- | --- | --- | --- |
-| endpoint |  ^  |  >  |  v  |  <  |
-| segment  |  |  |  -  |  |  |  -  |
-| corner   |  └  |  ┌  |  ┐  |  ┘  |
-| tee      |  ┴  |  ├  |  ┬  |  ┤  |
-```
+✅ On autorise les cases vides
 
-**Original Rule**: According to the Simon Tatham's Portable Puzzle Collection, the game rule is simply stated as follows: *Rotate the pieces in the grid squares so that they come together in a single connected network, without loops.*
+🔁 Les boucles sont maintenant permises (plus besoin d’un graphe acyclique)
 
-You can try the original game [here](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html).
+🧱 Architecture du Projet
+On a construit une bibliothèque C nommée libgame.a qui regroupe toute la logique du jeu. Elle est divisée en plusieurs fichiers d’en-tête :
 
-Indeed, by rotating the pieces, it is possible to correctly match the half-edges of two adjacent squares, so that they connect the centers of the squares (or *vertices*), forming an *edge*. 
+game.h — Fonctions de base du jeu
 
-**Edge status**: Given a square *s* and the adjacent square *s'* in the direction *d*, these two squares are said to be *well-matched* if there are two half-edges connected head-to-tail in this direction (`status=MATCH`). If there is only one half-edge, the two squares are said to be *mismatched* (`status=MISMATCH`). Otherwise, there may be no half-edges at all, ie. *no edge* (`status=NOEDGE`). If the square is at the border of the grid, and there is no adjacent square in the direction *d*, everything happens as if the adjacent square were empty.
+game_aux.h — Fonctions utilitaires et auxiliaires
 
-![](misc/edges.png)
+game_ext.h — Fonctions étendues (ex : solution automatique, vérifications avancées)
 
-When all the half-edges are correctly matched, the game is said to be *well-paired* and forms a *graph* (a set of vertices connected by edges).
+À partir de cette lib, on a développé plusieurs programmes :
 
+🖥️ game_text : pour jouer dans le terminal avec une interface texte
 
-To win the game, the rule specifies that all the edges must be connected together (in a single component), which is more formally called a *connected graph*. Furthermore, the original rules specify that the game must not contain any loops, meaning that the underlying graph must be *acyclic*.
+🧪 game_test : pour tester chaque fonction de la lib (test unitaire)
 
-**Update**: In the version of the game we are considering this year, we modify two points of the original rule.
+🧠 game_solve : qui calcule la solution d’une grille automatiquement
 
-* First, we allow the grid to have empty squares.
-* Second, we accept solutions with loops.
+🎮 game_sdl : une version graphique et interactive basée sur SDL2
 
-By convention, the square in the *i*-th row and *j*-th column of the grid is
-referred to as the coordinate `(i, j)`, and the coordinate `(0, 0)` corresponds to 
-the top left corner (like in
-[matrices](https://en.wikipedia.org/wiki/Matrix_(mathematics))). Given a square `(i,j)` 
-and a direction `d`, we can define the *adajacent square* in this direction.
+⚙️ Politique d’Erreur
+Pour simplifier le développement, on suppose que toutes les fonctions de la bibliothèque sont appelées avec des arguments valides. En cas d’erreur, on utilise assert() pour détecter les anomalies pendant le mode DEBUG.
 
-## Example
+🛠️ Cela nous aide à repérer rapidement les bugs sans alourdir le code en production.
 
-As an example, let's see the instance of the game, considered thereafter as the
-*default* game:
+💬 En Résumé
+C’était un projet super formateur qui nous a permis de :
 
-```
-     0 1 2 3 4 
-     ----------
-  0 |┘ ^ < └ v |
-  1 |┬ ┤ ┴ ├ ├ |
-  2 |> ^ ┤ < - |
-  3 |v ┬ ┴ ┘ | |
-  4 |> ┤ v > v |
-     ----------
-```
+mieux comprendre la gestion des structures de données en C 🧠
 
-Hereafter, its solution:
+mettre en place une architecture modulaire et propre 📦
 
-```
-     0 1 2 3 4 
-     ----------
-  0 |┌ < > ┐ v |
-  1 |├ ┬ ┬ ┴ ┤ |
-  2 |^ ^ ├ < | |
-  3 |> ┬ ┴ ┐ | |
-  4 |> ┴ < ^ ^ |
-     ----------
-```
+manipuler une interface graphique avec SDL2 🎨
 
-This text representation will be the one used in our game, and more especially
-in the `game_print()` function used by the `game_text` program.
+bosser en équipe de manière efficace 🤝
 
-## Project Architecture
-
-Our project is based on a single library named *game* library (`libgame.a`),
-whose interface is divided into several header files:
-
-* Basic Game Functions: @ref game.h
-* Auxiliary Game Functions: @ref game_aux.h
-* Extended Game Functions: @ref game_ext.h
-
-This interface manipulates an [opaque data
-type](https://en.wikipedia.org/wiki/Opaque_data_type), that is the structure
-@ref game, by means of pointers or const pointers (@ref cgame).
-
-About Const Pointer:
-
-* See also: <http://www.geeksforgeeks.org/const-qualifier-in-c/>
-* See also this more technical discussion: <http://stackoverflow.com/questions/8504411/typedef-pointer-const-weirdness>
-
-Based on this library, our project will provide several programs, including but
-not limited to the following:
-
-* `game_text`: a simple text-based program to play our game in a terminal ;
-* `game_test`: a program with many tests to check the validity of the library
-  functions ;
-* `game_solve`: a program that computes the solution of a given game instance ;
-* `game_sdl`: a program to play our game in graphic mode (based on the SDL
-  library).
-
-## Error Policy
-
-There are many different ways to deal with program errors... Concerning the
-"game" library, we suppose that function calls to these interfaces (*game.h*,
-...) must systematically be made with valid arguments (see preconditions). Also,
-the behavior of the library is not defined if a third-party program passes bad
-arguments to it. In practice, this means that the responsibility of checking
-that the arguments are valid is relieved to the high-level program (*game_text*,
-...). In short, [garbage in, garbage
-out](https://en.wikipedia.org/wiki/Garbage_in,_garbage_out).
-
-In order to debug your program easily, we recommend to use the `assert()` macro,
-as it allows you to activate checks only in DEBUG mode and not in RELEASE mode.
-More precisely, if you pass the `-DNDEBUG` option at compilation time, the macro
-`assert()` generates no code, and hence does nothing at all.
-
-For example:
-
-```C
-#include <assert.h>
-#include <stdlib.h>
-
-/** duplicate an array of integer and return it */
-int* copyArray(int size, int * array)
-{
-  assert(size > 0);                           // check size parameter
-  assert(array != NULL);                      // check array parameter
-  int * newarray = malloc(size*sizeof(int));  // allocate memory for a new array
-  assert(newarray != NULL);                   // check memory allocation
-  for(int i = 0 ; i < size ; i++)             // copy array values
-    newarray[i] = array[i];
-  return newarray;
-}
-```
-
-## References
-
-* <https://en.wikipedia.org/wiki/net>
-* <https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html>
-
-
-On est un equipe de 3 mecs 
-Dao Quang Bach
-Nguyen Thanh Trung
-Pham Sy Phuc
-
----
+Merci de nous avoir lus, et bon jeu ! 😄
