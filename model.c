@@ -15,7 +15,8 @@
 
 #define BACKGROUND "misc/background.jpg"
 #define S_PIXEL 79
-#define FONT "misc/arial.ttf"
+#define TITLE_FONT "misc/Bruce Forever.ttf"
+#define FONT "misc/helvetica.ttf"
 #define FONTSIZE 20
 
 #define EMP "misc/EMP.png"
@@ -51,7 +52,7 @@ struct Env_t {
   SDL_Texture *title;
   SDL_Texture *help_title;
 
-  SDL_Texture *win;
+  SDL_Texture *won;
 };
 
 /* **************************************************************** */
@@ -143,7 +144,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->text = NULL;
   env->title = NULL;
   env->help_title = NULL;
-  env->win = NULL;
+  env->won = NULL;
   env->save = NULL;
   if (argc == 2) {
     char *filename = argv[1];
@@ -183,30 +184,35 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
     ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
 
   // initialisation des textes pour les messagebox
-  env->help_text = "> Action: Help\n"
-                   "Press 'r' to restart\n"
-                   "Press 'q' to quit\n"
-                   "Press 'u' to undo\n"
-                   "Press 'y' to redo\n"
-                   "Press 's <filename>' to save game\n";
+  env->help_text =
+      "> Click left or right buttons to play move.\n"
+      "[n] new random game\n"
+      "[r] restart (shuffle)\n"
+      "[s] solve but dont click it takes 200 years to solve this game tho\n"
+      "[z] undo\n"
+      "[y] redo\n"
+      "[p] print\n"
+      "[e] toggle errors\n"
+      "[h] help\n"
+      "[q] quit\n";
 
-  SDL_Color pink = {0, 0, 0, 0};
-  TTF_Font *font = TTF_OpenFont(FONT, FONTSIZE);
+  SDL_Color black = {0, 0, 0, 0};
+  TTF_Font *font = TTF_OpenFont(FONT, FONTSIZE * 1);
+  TTF_Font *title_font = TTF_OpenFont(TITLE_FONT, FONTSIZE * 3);
   if (!font)
     ERROR("TTF_OpenFont: %s\n", FONT);
-  TTF_Font *font1 = TTF_OpenFont(FONT, 50);
-  if (!font1)
-    ERROR("TTF_OpenFont: %s\n", FONT);
   SDL_Surface *surf =
-      TTF_RenderText_Blended(font, "press [h] to get help :)", pink);
-  SDL_Surface *surf1 = TTF_RenderText_Blended(font1, "WINNER", pink);
-  SDL_Surface *surf2 = TTF_RenderText_Blended(font, "NET", pink);
+      TTF_RenderText_Blended(font, "press [h] to get help :)", black);
+  SDL_Surface *surf1 = TTF_RenderText_Blended(title_font, "GG", black);
+  SDL_Surface *surf2 = TTF_RenderText_Blended(title_font, "NET", black);
   env->text = SDL_CreateTextureFromSurface(ren, surf);
+  env->won = SDL_CreateTextureFromSurface(ren, surf1);
+  env->title = SDL_CreateTextureFromSurface(ren, surf2);
   // free
   SDL_FreeSurface(surf);
   SDL_FreeSurface(surf1);
   TTF_CloseFont(font);
-  TTF_CloseFont(font1);
+  TTF_CloseFont(title_font);
   return env;
 }
 
@@ -221,27 +227,20 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_GetWindowSize(win, &w, &h);
   float ratiow = w / ((float)env->col * S_PIXEL + S_PIXEL * 2);
   float ratioh = h / ((float)env->lign * S_PIXEL + S_PIXEL * 2);
-  float ratio;
-  if (ratiow < ratioh) {
-    ratio = ratiow;
-  } else {
-    ratio = ratioh;
-  }
-
+  float ratio = (ratiow < ratioh) ? ratiow : ratioh;
   float size = S_PIXEL * ratio;
 
   /* render background texture */
   SDL_RenderCopy(ren, env->background, NULL, NULL);
 
   SDL_QueryTexture(env->text, NULL, NULL, &rect.w, &rect.h);
-  rect.x = w / 4;
-  rect.y = h - size / 2;
   rect.w = rect.w * ratio;
   rect.h = rect.h * ratio;
-  SDL_RenderCopy(ren, env->text, NULL,
-                 &rect); // placement du texte d'indication pour help
+  rect.x = (w - rect.w) / 2; // Center horizontally
+  rect.y = h - rect.h - 10;  // Position at bottom with small margin
+  SDL_RenderCopy(ren, env->text, NULL, &rect);
 
-  if (!game_won(env->g)) { // sinon conflit avec texte winner
+  if (!game_won(env->g)) {
     SDL_QueryTexture(env->title, NULL, NULL, &rect.w, &rect.h);
     rect.x = w / 2 - size;
     rect.y = h / 100;
@@ -275,12 +274,12 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     }
   }
   if (game_won(env->g)) {
-    SDL_QueryTexture(env->win, NULL, NULL, &rect.w, &rect.h);
+    SDL_QueryTexture(env->won, NULL, NULL, &rect.w, &rect.h);
     rect.x = w / 3;
     rect.y = 0;
     rect.w = rect.w * ratio;
     rect.h = rect.h * ratio;
-    SDL_RenderCopy(ren, env->win, NULL, &rect);
+    SDL_RenderCopy(ren, env->won, NULL, &rect);
   }
 }
 
@@ -337,8 +336,9 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     }
 
     if (e->type == SDL_KEYDOWN) {
+      bool change = true;
       switch (e->key.keysym.sym) {
-      case SDLK_u:
+      case SDLK_z:
         printf("Undo!\n");
         game_undo(env->g);
         break;
@@ -352,14 +352,26 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         printf("Everyday I'm shufflin'!\n");
         game_shuffle_orientation(env->g);
         break;
-
+      case SDLK_s:
+        game_solve(env->g);
+        break;
       case SDLK_h:
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Help",
                                  env->help_text, win);
+        printf(env->help_text);
+        break;
+
+      case SDLK_p:
+        game_print(env->g);
         break;
       }
     }
-    reloadAll(ren, env);
+    if (change) {
+      reloadAll(ren, env);
+      SDL_RenderClear(ren);
+      render(win, ren, env);
+      SDL_RenderPresent(ren);
+    }
   }
 
   return false;
@@ -394,8 +406,8 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     SDL_DestroyTexture(env->title);
   if (env->help_title)
     SDL_DestroyTexture(env->help_title);
-  if (env->win)
-    SDL_DestroyTexture(env->win);
+  if (env->won)
+    SDL_DestroyTexture(env->won);
 
   if (env->g)
     game_delete(env->g);
