@@ -15,6 +15,8 @@
 
 #define BACKGROUND "misc/background.jpg"
 #define S_PIXEL 79
+#define FONT "misc/arial.ttf"
+#define FONTSIZE 20
 
 #define EMP "misc/EMP.png"
 #define CE "misc/CE.png"
@@ -41,7 +43,15 @@ struct Env_t {
   game g;
   int col;
   int lign;
+
+  const char *help_text;
+  int ctrl;
+  char *save;
   SDL_Texture **grid; // doi thanh array cua pointer grid
+  SDL_Texture *text;
+  SDL_Texture *title;
+
+  SDL_Texture *win;
 };
 
 /* **************************************************************** */
@@ -104,6 +114,21 @@ const char *get_grill_texture(int i, int j, square s) {
   }
 }
 
+void reloadAll(SDL_Renderer *ren, Env *env) {
+  for (int i = 0; i < env->lign; i++) {
+    for (int j = 0; j < env->col; j++) {
+      // Free old texture and load new one based on current game state
+      SDL_DestroyTexture(env->grid[i * env->col + j]);
+      square s = get_square(env->g, i, j);
+      env->grid[i * env->col + j] =
+          IMG_LoadTexture(ren, get_grill_texture(i, j, s));
+      if (!env->grid[i * env->col + j]) {
+        ERROR("IMG_LoadTexture: %s\n", get_grill_texture(i, j, s));
+      }
+    }
+  }
+}
+
 /* **************************************************************** */
 
 Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
@@ -119,6 +144,8 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->col = game_nb_cols(env->g);
   env->lign = game_nb_rows(env->g);
   int size = env->col * env->lign;
+  env->ctrl = 0; // variable qui permet de savoir si ctrl a été pressé ou non
+                 // pour la commande ctrl+s
 
   env->grid = malloc(size * sizeof(SDL_Texture *)); // malloc cho grid array
   if (!env->grid)
@@ -144,6 +171,30 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->background = IMG_LoadTexture(ren, BACKGROUND);
   if (!env->background)
     ERROR("IMG_LoadTexture: %s\n", BACKGROUND);
+
+  // initialisation des textes pour les messagebox
+  env->help_text = "> Action: Help\n"
+                   "Press 'r' to restart\n"
+                   "Press 'q' to quit\n"
+                   "Press 'u' to undo\n"
+                   "Press 'y' to redo\n"
+                   "Press 's <filename>' to save game\n";
+  SDL_Color pink = {255, 105, 180, 0};
+  TTF_Font *font = TTF_OpenFont(FONT, FONTSIZE);
+  if (!font)
+    ERROR("TTF_OpenFont: %s\n", FONT);
+  TTF_Font *font1 = TTF_OpenFont(FONT, 50);
+  if (!font1)
+    ERROR("TTF_OpenFont: %s\n", FONT);
+  SDL_Surface *surf =
+      TTF_RenderText_Blended(font, "press [h] to get help :)", pink);
+  SDL_Surface *surf1 = TTF_RenderText_Blended(font1, "WINNER", pink);
+  SDL_Surface *surf2 = TTF_RenderText_Blended(font, "NET", pink);
+  // free
+  SDL_FreeSurface(surf);
+  SDL_FreeSurface(surf1);
+  TTF_CloseFont(font);
+  TTF_CloseFont(font1);
   return env;
 }
 
@@ -170,36 +221,55 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* render background texture */
   SDL_RenderCopy(ren, env->background, NULL, NULL);
 
-  // traçage de la grille
-  SDL_SetRenderDrawColor(ren, 0, 0, 0, SDL_ALPHA_OPAQUE);
-  for (int i = 0; i < env->col + 1; i++) {
-    SDL_RenderDrawLine(ren, (i * size) + w / 2.0 - (env->col / 2) * size,
-                       (h / 2 - env->lign / 2 * size),
-                       (i * size + w / 2 - env->col / 2 * size),
-                       ((env->lign) * size + h / 2 - env->lign / 2 * size));
-  }
-  for (int i = 0; i < env->lign + 1; i++) {
-    SDL_RenderDrawLine(ren, (w / 2 - env->col / 2 * size),
-                       (i * size + h / 2 - env->lign / 2 * size),
-                       ((env->col) * size + w / 2 - env->col / 2 * size),
-                       (i * size + h / 2 - env->lign / 2 * size));
-  }
+  SDL_QueryTexture(env->text, NULL, NULL, &rect.w, &rect.h);
+  rect.x = w / 4;
+  rect.y = h - size / 2;
+  rect.w = rect.w * ratio;
+  rect.h = rect.h * ratio;
+  SDL_RenderCopy(ren, env->text, NULL,
+                 &rect); // placement du texte d'indication pour help
 
-  for (int i = 0; i < env->lign; i++) { // loop to display the grid
-    for (int j = 0; j < env->col; j++) {
-      rect.x = j * size + w / 2 - env->col / 2 * size;
-      rect.y = i * size + h / 2 - env->lign / 2 * size;
-      rect.w = size;
-      rect.h = size;
-      SDL_RenderCopy(ren, env->grid[i * env->col + j], NULL, &rect);
+  if (!game_won(env->g)) { // sinon conflit avec texte winner
+    SDL_QueryTexture(env->title, NULL, NULL, &rect.w, &rect.h);
+    rect.x = w / 2 - size;
+    rect.y = h / 100;
+    rect.w = rect.w * ratio;
+    rect.h = rect.h * ratio;
+    SDL_RenderCopy(ren, env->title, NULL, &rect);
+
+    // traçage de la grille
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, SDL_ALPHA_OPAQUE);
+    for (int i = 0; i < env->col + 1; i++) {
+      SDL_RenderDrawLine(ren, (i * size) + w / 2.0 - (env->col / 2) * size,
+                         (h / 2 - env->lign / 2 * size),
+                         (i * size + w / 2 - env->col / 2 * size),
+                         ((env->lign) * size + h / 2 - env->lign / 2 * size));
+    }
+    for (int i = 0; i < env->lign + 1; i++) {
+      SDL_RenderDrawLine(ren, (w / 2 - env->col / 2 * size),
+                         (i * size + h / 2 - env->lign / 2 * size),
+                         ((env->col) * size + w / 2 - env->col / 2 * size),
+                         (i * size + h / 2 - env->lign / 2 * size));
+    }
+
+    for (int i = 0; i < env->lign; i++) { // loop to display the grid
+      for (int j = 0; j < env->col; j++) {
+        rect.x = j * size + w / 2 - env->col / 2 * size;
+        rect.y = i * size + h / 2 - env->lign / 2 * size;
+        rect.w = size;
+        rect.h = size;
+        SDL_RenderCopy(ren, env->grid[i * env->col + j], NULL, &rect);
+      }
     }
   }
-  /*SDL_QueryTexture(env->grid, NULL, NULL, &rect.w, &rect.h);
-  rect.w *= ratio;                       // Scale texture width
-  rect.h *= ratio;                       // Scale texture height
-  rect.x = w / 2 - env->col / 2 * size;  // Align to grid
-  rect.y = h / 2 - env->lign / 2 * size; // Align to grid
-  SDL_RenderCopy(ren, env->grid, NULL, &rect);*/
+  if (game_won(env->g)) {
+    SDL_QueryTexture(env->win, NULL, NULL, &rect.w, &rect.h);
+    rect.x = w / 3;
+    rect.y = 0;
+    rect.w = rect.w * ratio;
+    rect.h = rect.h * ratio;
+    SDL_RenderCopy(ren, env->win, NULL, &rect);
+  }
 }
 
 /* **************************************************************** */
@@ -248,12 +318,31 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
             ren, get_grill_texture(grid_x, grid_y,
                                    get_square(env->g, grid_x, grid_y)));
       }
-      SDL_RenderClear(ren);
-      render(win, ren, env);
-      SDL_RenderPresent(ren);
     }
-  } else if (e->type == SDL_KEYDOWN) {
-    return true;
+  } else {
+    if (e->type == SDL_QUIT) {
+      return true;
+    }
+
+    if (e->type == SDL_KEYDOWN) {
+      switch (e->key.keysym.sym) {
+      case SDLK_u:
+        printf("Undo!\n");
+        game_undo(env->g);
+        break;
+      case SDLK_y:
+        printf("Redo!\n");
+        game_redo(env->g);
+        break;
+      case SDLK_q:
+        return true;
+      case SDLK_r:
+        printf("Everyday I' m shufflin'!\n");
+        game_shuffle_orientation(env->g);
+        break;
+      }
+    }
+    reloadAll(ren, env);
   }
 
   return false;
@@ -264,6 +353,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   /* PUT YOUR CODE HERE TO CLEAN MEMORY */
   SDL_DestroyTexture(env->background);
+  SDL_DestroyTexture(env->text);
   free(env);
 }
 
