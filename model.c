@@ -1,7 +1,6 @@
 #include "model.h"
 #include <SDL.h>
 #include <SDL_image.h> // required to load transparent texture from PNG
-#include <SDL_mixer.h>
 #include <SDL_ttf.h> // required to use TTF fonts
 #include <math.h>
 #include <stdbool.h>
@@ -40,8 +39,6 @@
 #define TW "misc/TW.png"
 #define CR "misc/CR.png"
 
-#define MUSIC_FILE "misc/background_music.mp3" // Change path as needed
-#define MUSIC_VOLUME 50
 
 /* **************************************************************** */
 
@@ -121,7 +118,7 @@ const char *get_grill_texture(int i, int j, square s) {
   }
 }
 
-//reinitialize the grid array
+// reinitialize the grid array
 void reloadAll(SDL_Renderer *ren, Env *env) {
   for (int i = 0; i < env->lign; i++) {
     for (int j = 0; j < env->col; j++) {
@@ -242,7 +239,7 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   rect.w = rect.w * ratio;
   rect.h = rect.h * ratio;
   rect.x = (w - rect.w) / 2; // Center horizontally
-  rect.y = h - rect.h - 10;  // Position at bottom 
+  rect.y = h - rect.h - 10;  // Position at bottom
   SDL_RenderCopy(ren, env->text, NULL, &rect);
 
   SDL_QueryTexture(env->title, NULL, NULL, &rect.w, &rect.h);
@@ -431,7 +428,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
           ERROR("malloc: %s\n", "env->grid");
         }
         // Make sure change remains true so textures get reloaded
-        //for some reason cant use reloadAll here so just let it be
+        // for some reason cant use reloadAll here so just let it be
         for (int i = 0; i < env->lign; i++) {
           for (int j = 0; j < env->col; j++) {
             square s = get_square(env->g, i, j);
