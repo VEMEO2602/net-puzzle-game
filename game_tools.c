@@ -404,8 +404,9 @@ bool printWord(game g, direction *dir) {
   return ok;
 }
 
-// idk why nb_genDirs work but this isnt working
-
+// fixed
+// Gen all possible orientations for the game
+// optimized, check for the edge status before call recursion
 void genDirs(game g, int pos, direction *dir, uint *count, bool *found) {
   if (!g || !dir || !count || !found)
     return;
@@ -429,10 +430,28 @@ void genDirs(game g, int pos, direction *dir, uint *count, bool *found) {
     return;
   }
 
+  // empty cases
+  if (game_get_piece_shape(g, pos / g->nb_cols, pos % g->nb_cols) == EMPTY) {
+    genDirs(g, pos + 1, dir, count, found);
+    return;
+  }
   // Try each direction
   for (direction value = 0; value < NB_DIRS && !(*found); value++) {
     dir[pos] = value;
-    genDirs(g, pos + 1, dir, count, found);
+    game_set_piece_orientation(g, pos / g->nb_cols, pos % g->nb_cols, value);
+    bool yes = true;
+    if (pos / g->nb_cols > 0 &&
+        game_check_edge(g, pos / g->nb_cols, pos % g->nb_cols, NORTH) ==
+            MISMATCH) {
+      yes = false;
+    }
+    if (pos % g->nb_cols > 0 &&
+        game_check_edge(g, pos / g->nb_cols, pos % g->nb_cols, WEST) ==
+            MISMATCH) {
+      yes = false;
+    }
+    if (yes)
+      genDirs(g, pos + 1, dir, count, found);
   }
 }
 

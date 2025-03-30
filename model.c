@@ -30,7 +30,7 @@
 #define EN "misc/EN.png"
 #define ES "misc/ES.png"
 #define EW "misc/EW.png"
-#define SEA "misc/SE.png"
+#define SEA "misc/SE.png" // to not overlay with defined texture in gameh
 #define SNO "misc/SN.png"
 #define SSO "misc/SS.png"
 #define SW "misc/SW.png"
@@ -53,7 +53,7 @@ struct Env_t {
 
   const char *help_text;
   char *save;
-  SDL_Texture **grid; // doi thanh array cua pointer grid
+  SDL_Texture **grid; // use array of pointers to store shapes
   SDL_Texture *text;
   SDL_Texture *title;
   SDL_Texture *help_title;
@@ -121,6 +121,7 @@ const char *get_grill_texture(int i, int j, square s) {
   }
 }
 
+//reinitialize the grid array
 void reloadAll(SDL_Renderer *ren, Env *env) {
   for (int i = 0; i < env->lign; i++) {
     for (int j = 0; j < env->col; j++) {
@@ -224,7 +225,6 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 /* **************************************************************** */
 
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */
 
   /* get current window size */
   SDL_Rect rect;
@@ -242,42 +242,42 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   rect.w = rect.w * ratio;
   rect.h = rect.h * ratio;
   rect.x = (w - rect.w) / 2; // Center horizontally
-  rect.y = h - rect.h - 10;  // Position at bottom with small margin
+  rect.y = h - rect.h - 10;  // Position at bottom 
   SDL_RenderCopy(ren, env->text, NULL, &rect);
 
-  if (!game_won(env->g)) {
-    SDL_QueryTexture(env->title, NULL, NULL, &rect.w, &rect.h);
-    rect.x = w / 2 - size;
-    rect.y = h / 100;
-    rect.w = rect.w * ratio;
-    rect.h = rect.h * ratio;
-    SDL_RenderCopy(ren, env->title, NULL, &rect);
+  SDL_QueryTexture(env->title, NULL, NULL, &rect.w, &rect.h);
+  rect.x = w / 2 - size;
+  rect.y = h / 100;
+  rect.w = rect.w * ratio;
+  rect.h = rect.h * ratio;
+  SDL_RenderCopy(ren, env->title, NULL, &rect);
 
-    // traçage de la grille
-    SDL_SetRenderDrawColor(ren, 0, 0, 0, SDL_ALPHA_OPAQUE);
-    for (int i = 0; i < env->col + 1; i++) {
-      SDL_RenderDrawLine(ren, (i * size) + w / 2.0 - (env->col / 2) * size,
-                         (h / 2 - env->lign / 2 * size),
-                         (i * size + w / 2 - env->col / 2 * size),
-                         ((env->lign) * size + h / 2 - env->lign / 2 * size));
-    }
-    for (int i = 0; i < env->lign + 1; i++) {
-      SDL_RenderDrawLine(ren, (w / 2 - env->col / 2 * size),
-                         (i * size + h / 2 - env->lign / 2 * size),
-                         ((env->col) * size + w / 2 - env->col / 2 * size),
-                         (i * size + h / 2 - env->lign / 2 * size));
-    }
+  // traçage de la grille
+  // modified to show the grid even when the game is won
+  SDL_SetRenderDrawColor(ren, 0, 0, 0, SDL_ALPHA_OPAQUE);
+  for (int i = 0; i < env->col + 1; i++) {
+    SDL_RenderDrawLine(ren, (i * size) + w / 2.0 - (env->col / 2) * size,
+                       (h / 2 - env->lign / 2 * size),
+                       (i * size + w / 2 - env->col / 2 * size),
+                       ((env->lign) * size + h / 2 - env->lign / 2 * size));
+  }
+  for (int i = 0; i < env->lign + 1; i++) {
+    SDL_RenderDrawLine(ren, (w / 2 - env->col / 2 * size),
+                       (i * size + h / 2 - env->lign / 2 * size),
+                       ((env->col) * size + w / 2 - env->col / 2 * size),
+                       (i * size + h / 2 - env->lign / 2 * size));
+  }
 
-    for (int i = 0; i < env->lign; i++) { // loop to display the grid
-      for (int j = 0; j < env->col; j++) {
-        rect.x = j * size + w / 2 - env->col / 2 * size;
-        rect.y = i * size + h / 2 - env->lign / 2 * size;
-        rect.w = size;
-        rect.h = size;
-        SDL_RenderCopy(ren, env->grid[i * env->col + j], NULL, &rect);
-      }
+  for (int i = 0; i < env->lign; i++) { // loop to display the grid
+    for (int j = 0; j < env->col; j++) {
+      rect.x = j * size + w / 2 - env->col / 2 * size;
+      rect.y = i * size + h / 2 - env->lign / 2 * size;
+      rect.w = size;
+      rect.h = size;
+      SDL_RenderCopy(ren, env->grid[i * env->col + j], NULL, &rect);
     }
   }
+
   if (game_won(env->g)) {
     SDL_QueryTexture(env->won, NULL, NULL, &rect.w, &rect.h);
     rect.w = rect.w * ratio;
@@ -289,7 +289,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 }
 
 /* **************************************************************** */
-
+// proccess return boolean so i changed all the return values to bool false
+// except for quit
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   if (e->type == SDL_QUIT) {
     return true;
@@ -313,7 +314,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     int grid_y = (mouse.x - (w / 2 - env->col / 2 * size)) /
                  size; // lay vio tri con tro chuot
     int grid_x = (mouse.y - (h / 2 - env->lign / 2 * size)) /
-                 size; // no nguoc nhau dhs, test thay chay ok
+                 size; // its inverted compare to coordinate of the grid
 
     if (grid_x >= 0 && grid_x < env->lign && grid_y >= 0 && grid_y < env->col) {
       if (e->button.button == SDL_BUTTON_LEFT) {
@@ -346,29 +347,44 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       case SDLK_z:
         printf("Undo!\n");
         game_undo(env->g);
-        break;
+        return false;
       case SDLK_y:
         printf("Redo!\n");
         game_redo(env->g);
-        break;
+        return false;
       case SDLK_q:
         return true;
+
       case SDLK_r:
         printf("Everyday I'm shufflin'!\n");
         game_shuffle_orientation(env->g);
-        break;
+        reloadAll(ren, env);
+        SDL_RenderClear(ren);
+        render(win, ren, env);
+        SDL_RenderPresent(ren);
+        return false;
+
       case SDLK_s:
-        game_solve(env->g);
-        break;
+        if (game_solve(env->g)) {
+
+          // free old grid textures and implement new ones
+          reloadAll(ren, env);
+          // render texture
+          SDL_RenderClear(ren);
+          render(win, ren, env);
+          SDL_RenderPresent(ren);
+        }
+        return false;
+
       case SDLK_h:
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Help",
                                  env->help_text, win);
         printf(env->help_text);
-        break;
+        return false;
 
       case SDLK_p:
         game_print(env->g);
-        break;
+        return false;
       case SDLK_n:
         printf("Creating new random game\n");
 
@@ -395,25 +411,27 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         srand(time(NULL));
 
         // Random parameters (you can adjust these)
-        uint nb_rows = 5 + rand() % 4;     // 5-8 rows
-        uint nb_cols = 5 + rand() % 4;     // 5-8 columns
+        uint nb_rows = 2 + rand() % 6;     // 2-8 rows
+        uint nb_cols = 2 + rand() % 6;     // 2-8 columns
         bool wrapping = (rand() % 2 == 0); // 50% chance of wrapping
-        uint nb_empty = (rand() % 5);      // 0-4 empty cells
+        uint nb_empty = (rand() % 4);      // 0-3 empty cells
         uint nb_extra = (rand() % 3);      // 0-2 extra pieces
 
         // Create new random game
         env->g = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
         game_shuffle_orientation(env->g);
+
         // Update environment dimensions
         env->lign = game_nb_rows(env->g);
         env->col = game_nb_cols(env->g);
 
-        // Allocate new grid - don't use realloc since we already freed it
+        // Allocate new grid
         env->grid = malloc(env->lign * env->col * sizeof(SDL_Texture *));
         if (!env->grid) {
           ERROR("malloc: %s\n", "env->grid");
         }
         // Make sure change remains true so textures get reloaded
+        //for some reason cant use reloadAll here so just let it be
         for (int i = 0; i < env->lign; i++) {
           for (int j = 0; j < env->col; j++) {
             square s = get_square(env->g, i, j);
@@ -427,7 +445,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         SDL_RenderClear(ren);
         render(win, ren, env);
         SDL_RenderPresent(ren);
-        break;
+        return false;
       }
       if (change) {
         reloadAll(ren, env);
@@ -443,12 +461,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 
 /* **************************************************************** */
 
-// SDL_Texture **grid; // doi thanh array cua pointer grid
-// SDL_Texture *text;
-// SDL_Texture *title;
-
-// SDL_Texture *win;
-
+// clean up env
 void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   if (env->grid) {
