@@ -1,7 +1,7 @@
 #include "model.h"
 #include <SDL.h>
 #include <SDL_image.h> // required to load transparent texture from PNG
-#include <SDL_ttf.h> // required to use TTF fonts
+#include <SDL_ttf.h>   // required to use TTF fonts
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -38,7 +38,6 @@
 #define TS "misc/TS.png"
 #define TW "misc/TW.png"
 #define CR "misc/CR.png"
-
 
 /* **************************************************************** */
 
