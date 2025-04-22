@@ -1,0 +1,17 @@
+ALL: game.js game.wasm
+
+LIBSRC  := $(wildcard src/*.c)
+LIBOBJ  := $(LIBSRC:.c=.o)
+
+game.wasm game.js: wrapper.o libgame.a
+	emcc $^ -o $@ -s ALLOW_MEMORY_GROWTH=1 -s EXPORTED_RUNTIME_METHODS=ccall,cwrap
+
+%.o: %.c
+	emcc -I src -c $< -o $@
+
+libgame.a: $(LIBOBJ)
+	emar rcs libgame.a $^
+
+clean:
+	rm -f *.o src/*.o libgame.a
+
