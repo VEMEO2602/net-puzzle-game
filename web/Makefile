@@ -1,3 +1,8 @@
+# @file Makefile
+# @brief Build web version of game project.
+# @author aurelien.esnard@u-bordeaux.fr
+# @copyright University of Bordeaux. All rights reserved, 2022.
+
 ALL: game.js game.wasm
 
 LIBSRC  := $(wildcard src/*.c)
@@ -13,5 +18,6 @@ libgame.a: $(LIBOBJ)
 	emar rcs libgame.a $^
 
 clean:
-	rm -f *.o src/*.o libgame.a
+	rm -f *.o src/*.o game.wasm game.js libgame.a
 
+# EOF
