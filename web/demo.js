@@ -1,8 +1,15 @@
 Module.onRuntimeInitialized = () => { start(); }
 var canvas = document.getElementById("grille");
 var g = null
-var size = 83
+var nb_rows = null;
+var nb_cols = null;
+var size = null;
 
+function loadImage(path){
+    var img = new Image();
+    img.src = path;
+    return img;
+}
 const textures = {
     EMPTY: { _: loadImage("misc/EMP.png") },
     ENDPOINT: {
@@ -41,17 +48,15 @@ function canvasLeftClick(event) {
     event.preventDefault(); 
     var i = Math.floor(mouse_y / size);
     var j = Math.floor(mouse_x / size);
-    if (Module._is_empty(g, i, j)) {
-        Module._play_move(g, i, j, 2);
-        console.log(Module._get_number(g, i, j));
-    } else {
-        Module._play_move(g, i, j, 0);
-    }
+    console.log("Clicked " , i, j);
+
+    Module._play_move(g, i, j, 1);
 
     printGame(g);
 
-    if (Module._is_over(g))
+    if (Module._won(g))
         setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
+
 }
 
 function canvasRightClick(event) {
@@ -59,11 +64,7 @@ function canvasRightClick(event) {
     event.preventDefault(); 
     var i = Math.floor(mouse_y / size);
     var j = Math.floor(mouse_x / size);
-    if (Module._is_empty(g, i, j)) {
-        Module._play_move(g, i, j, 1);
-    } else {
-        Module._play_move(g, i, j, 0);
-    }
+    Module._play_move(g, i, j, -1);
 
     printGame(g);
 
@@ -77,12 +78,12 @@ function printGame(g) {
     var ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    var nb_rows = Module._get_nb_rows(g);
-    var nb_cols = Module._get_nb_cols(g);
+    var nb_rows = Module._nb_rows(g);
+    var nb_cols = Module._nb_cols(g);
     var cellSize = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
 
     // Vẽ lưới
-    ctx.strokeStyle = "#F98270";
+    ctx.strokeStyle = "#000000";
     for (var row = 0; row <= nb_rows; row++) {
         var y = row * cellSize;
         ctx.beginPath();
@@ -131,3 +132,54 @@ function printGame(g) {
         }
     }
 }
+
+
+const undo = document.getElementById("undo");
+undo.addEventListener("click", function () {
+    Module._undo(g);
+    printGame(g);
+});
+const redo = document.getElementById("redo");
+redo.addEventListener("click", function () {
+    Module._redo(g);
+    printGame(g);
+    if (Module._won(g))
+        setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
+});
+
+
+
+function start() {
+    console.log("call start routine");
+    g = Module._new_default();
+    nb_rows = Module._nb_rows(g);
+    nb_cols = Module._nb_cols(g);
+    size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
+    Module._play_move(g, 0, 0, 1);
+
+    printGame(g);
+}
+
+rules.addEventListener("click", function () {
+    Popup.classList.add("show");
+});
+closePopup.addEventListener("click", function () {
+    Popup.classList.remove("show");
+});
+window.addEventListener("click", function (event) {
+    if (event.target == Popup) {
+        Popup.classList.remove("show");
+    }
+});
+
+controls.addEventListener("click", function () {
+    Popup1.classList.add("show");
+});
+closePopup1.addEventListener("click", function () {
+    Popup1.classList.remove("show");
+});
+window.addEventListener("click", function (event) {
+    if (event.target == Popup1) {
+        Popup1.classList.remove("show");
+    }
+});

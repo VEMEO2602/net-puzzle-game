@@ -1,3 +1,5 @@
+
+
 // The Module object: Our interface to the outside world. We import
 // and export values on it. There are various ways Module can be used:
 // 1. Not defined. We create it here
@@ -1921,14 +1923,6 @@ var ASM_CONSTS = {
       return false;
     }
 
-  function flush_NO_FILESYSTEM() {
-      // flush anything remaining in the buffers during shutdown
-      ___stdio_exit();
-      var buffers = SYSCALLS.buffers;
-      if (buffers[1].length) SYSCALLS.printChar(1, 10);
-      if (buffers[2].length) SYSCALLS.printChar(2, 10);
-    }
-  
   var SYSCALLS = {buffers:[null,[],[]],printChar:function(stream, curr) {
         var buffer = SYSCALLS.buffers[stream];
         assert(buffer);
@@ -1951,6 +1945,22 @@ var ASM_CONSTS = {
         else assert(high === -1);
         return low;
       }};
+  function _fd_close(fd) {
+      abort('it should not be possible to operate on streams when !SYSCALLS_REQUIRE_FILESYSTEM');
+      return 0;
+    }
+
+  function _fd_seek(fd, offset_low, offset_high, whence, newOffset) {
+  abort('it should not be possible to operate on streams when !SYSCALLS_REQUIRE_FILESYSTEM');
+  }
+
+  function flush_NO_FILESYSTEM() {
+      // flush anything remaining in the buffers during shutdown
+      ___stdio_exit();
+      var buffers = SYSCALLS.buffers;
+      if (buffers[1].length) SYSCALLS.printChar(1, 10);
+      if (buffers[2].length) SYSCALLS.printChar(2, 10);
+    }
   function _fd_write(fd, iov, iovcnt, pnum) {
       ;
       // hack to support printf in SYSCALLS_REQUIRE_FILESYSTEM=0
@@ -1972,13 +1982,49 @@ var ASM_CONSTS = {
       setTempRet0(val);
     }
 
-  function _time(ptr) {
-      ;
-      var ret = (Date.now()/1000)|0;
-      if (ptr) {
-        HEAP32[((ptr)>>2)] = ret;
+  function setErrNo(value) {
+      HEAP32[((___errno_location())>>2)] = value;
+      return value;
+    }
+  function _system(command) {
+      if (ENVIRONMENT_IS_NODE) {
+        if (!command) return 1; // shell is available
+  
+        var cmdstr = UTF8ToString(command);
+        if (!cmdstr.length) return 0; // this is what glibc seems to do (shell works test?)
+  
+        var cp = require('child_process');
+        var ret = cp.spawnSync(cmdstr, [], {shell:true, stdio:'inherit'});
+  
+        var _W_EXITCODE = (ret, sig) => ((ret) << 8 | (sig));
+  
+        // this really only can happen if process is killed by signal
+        if (ret.status === null) {
+          // sadly node doesn't expose such function
+          var signalToNumber = (sig) => {
+            // implement only the most common ones, and fallback to SIGINT
+            switch (sig) {
+              case 'SIGHUP': return 1;
+              case 'SIGINT': return 2;
+              case 'SIGQUIT': return 3;
+              case 'SIGFPE': return 8;
+              case 'SIGKILL': return 9;
+              case 'SIGALRM': return 14;
+              case 'SIGTERM': return 15;
+            }
+            return 2; // SIGINT
+          }
+          return _W_EXITCODE(0, signalToNumber(ret.signal));
+        }
+  
+        return _W_EXITCODE(ret.status, 0);
       }
-      return ret;
+      // int system(const char *command);
+      // http://pubs.opengroup.org/onlinepubs/000095399/functions/system.html
+      // Can't call external programs.
+      if (!command) return 0; // no shell available
+      setErrNo(52);
+      return -1;
     }
 var ASSERTIONS = true;
 
@@ -2013,9 +2059,11 @@ var asmLibraryArg = {
   "__assert_fail": ___assert_fail,
   "emscripten_memcpy_big": _emscripten_memcpy_big,
   "emscripten_resize_heap": _emscripten_resize_heap,
+  "fd_close": _fd_close,
+  "fd_seek": _fd_seek,
   "fd_write": _fd_write,
   "setTempRet0": _setTempRet0,
-  "time": _time
+  "system": _system
 };
 var asm = createWasm();
 /** @type {function(...*):?} */
@@ -2028,19 +2076,19 @@ var _new_default = Module["_new_default"] = createExportWrapper("new_default");
 var _delete = Module["_delete"] = createExportWrapper("delete");
 
 /** @type {function(...*):?} */
-var _get_square = Module["_get_square"] = createExportWrapper("get_square");
-
-/** @type {function(...*):?} */
 var _play_move = Module["_play_move"] = createExportWrapper("play_move");
-
-/** @type {function(...*):?} */
-var _check_move = Module["_check_move"] = createExportWrapper("check_move");
 
 /** @type {function(...*):?} */
 var _restart = Module["_restart"] = createExportWrapper("restart");
 
 /** @type {function(...*):?} */
-var _is_over = Module["_is_over"] = createExportWrapper("is_over");
+var _won = Module["_won"] = createExportWrapper("won");
+
+/** @type {function(...*):?} */
+var _get_piece_shape = Module["_get_piece_shape"] = createExportWrapper("get_piece_shape");
+
+/** @type {function(...*):?} */
+var _get_piece_orientation = Module["_get_piece_orientation"] = createExportWrapper("get_piece_orientation");
 
 /** @type {function(...*):?} */
 var _nb_rows = Module["_nb_rows"] = createExportWrapper("nb_rows");
@@ -2049,31 +2097,13 @@ var _nb_rows = Module["_nb_rows"] = createExportWrapper("nb_rows");
 var _nb_cols = Module["_nb_cols"] = createExportWrapper("nb_cols");
 
 /** @type {function(...*):?} */
-var _get_number = Module["_get_number"] = createExportWrapper("get_number");
-
-/** @type {function(...*):?} */
-var _is_empty = Module["_is_empty"] = createExportWrapper("is_empty");
-
-/** @type {function(...*):?} */
-var _is_immutable = Module["_is_immutable"] = createExportWrapper("is_immutable");
-
-/** @type {function(...*):?} */
-var _has_error = Module["_has_error"] = createExportWrapper("has_error");
-
-/** @type {function(...*):?} */
-var _solve = Module["_solve"] = createExportWrapper("solve");
-
-/** @type {function(...*):?} */
-var _nb_solutions = Module["_nb_solutions"] = createExportWrapper("nb_solutions");
+var _check_edge = Module["_check_edge"] = createExportWrapper("check_edge");
 
 /** @type {function(...*):?} */
 var _undo = Module["_undo"] = createExportWrapper("undo");
 
 /** @type {function(...*):?} */
 var _redo = Module["_redo"] = createExportWrapper("redo");
-
-/** @type {function(...*):?} */
-var _new_random = Module["_new_random"] = createExportWrapper("new_random");
 
 /** @type {function(...*):?} */
 var ___errno_location = Module["___errno_location"] = createExportWrapper("__errno_location");
@@ -2502,7 +2532,6 @@ if (Module['preInit']) {
 }
 
 run();
-
 
 
 

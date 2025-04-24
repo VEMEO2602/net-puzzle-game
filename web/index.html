@@ -9,14 +9,28 @@
     <h1>Net Game </h1>
 
     <!-- Add canvas -->
-    <canvas id="grille" width="500" height="500"></canvas>
 
     <!-- Add buttons -->
     <div>
-        <button id="random">New Random Game</button>
-        <button id="solve">Solve</button>
+        <div style="display: flex; flex-direction: column;">
+			<label for="size_selector">Grid Size :</label>
+            <select id="size_selector">
+                <option value="2">2</option>
+                <option value="4" selected>4</option>s
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+            </select>
+		</div>
+        <div class="game_actions">
+            <button id="restart">Restart</button>
+            <button id="solve">Solve</button>
+            <button id="undo">Undo</button>
+            <button id="redo">Redo</button>
+            <button id="random">New random game</button>
+            </div>
     </div>
-
+    <canvas id="grille" width="500" height="500"></canvas>
     <script src="game.js"></script>
     <script src="demo.js"></script>
 
