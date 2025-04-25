@@ -319,7 +319,7 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
         i++;
     }
   }
-
+  game_shuffle_orientation(g);
   return g;
 }
 /* ************************ GAME SOLVE

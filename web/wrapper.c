@@ -13,12 +13,19 @@
  #include "game.h"
  #include "game_aux.h"
  #include "game_ext.h"
- // #include "game_tools.h"
+ #include "game_tools.h"
  
  /* ******************** Game WASM API ******************** */
  
  EMSCRIPTEN_KEEPALIVE
  game new_default(void) { return game_default(); }
+
+ EMSCRIPTEN_KEEPALIVE
+ void shuffle(game g) { return game_shuffle_orientation(g); }
+
+
+ EMSCRIPTEN_KEEPALIVE
+ void reset(game g) { game_reset_orientation( g); }
  
  EMSCRIPTEN_KEEPALIVE
  void delete(game g) { game_delete(g); }

@@ -15,11 +15,11 @@
         <div style="display: flex; flex-direction: column;">
 			<label for="size_selector">Grid Size :</label>
             <select id="size_selector">
-                <option value="2">2</option>
-                <option value="4" selected>4</option>s
-                <option value="6">6</option>
-                <option value="8">8</option>
-                <option value="10">10</option>
+                <option value="2x2">2x2</option>
+                <option value="2x3" selected>2x3</option>
+                <option value="3x3">3x3</option>
+                <option value="4x4">4x4</option>
+                <option value="5x5">5x5</option>
             </select>
 		</div>
         <div class="game_actions">
@@ -28,6 +28,7 @@
             <button id="undo">Undo</button>
             <button id="redo">Redo</button>
             <button id="random">New random game</button>
+            <button id="shuffle">Shuff</button>
             </div>
     </div>
     <canvas id="grille" width="500" height="500"></canvas>

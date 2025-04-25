@@ -1,6 +1,6 @@
 Module.onRuntimeInitialized = () => { start(); }
 var canvas = document.getElementById("grille");
-var g = null
+var g = null;
 var nb_rows = null;
 var nb_cols = null;
 var size = null;
@@ -133,13 +133,23 @@ function printGame(g) {
     }
 }
 
+const size_select=document.getElementById("size_selector"); //Size selector, gen new game when a new size is chose 
+size_select.addEventListener("change", function () {
+    var value=size_select.value;
+    var [i, j] = value.split("x").map(Number); //Split the string into 2 ints i j
+    console.log("Grid size:", i, j);
+    nb_rows = i;
+    nb_cols = j;
+    g = Module._new_random(nb_rows,nb_cols, 0,0,0);
+    printGame(g);
+});
 
-const undo = document.getElementById("undo");
+const undo = document.getElementById("undo"); //Button ddeer undo
 undo.addEventListener("click", function () {
     Module._undo(g);
     printGame(g);
 });
-const redo = document.getElementById("redo");
+const redo = document.getElementById("redo");   //Redo
 redo.addEventListener("click", function () {
     Module._redo(g);
     printGame(g);
@@ -147,6 +157,39 @@ redo.addEventListener("click", function () {
         setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
 });
 
+const random = document.getElementById("random");//Random game
+random.addEventListener("click", function () {
+    let wrapping = Math.floor(Math.random() * 2) ; //Random boolean
+    let nb_emp = Math.floor(Math.random() * 3) ;
+    let nb_extr = Math.floor(Math.random() * 3);
+    let rows = Math.floor(Math.random() * 10)+1 ;
+    let cols = Math.floor(Math.random() * 10)+1 ;
+    g=Module._new_random(rows,cols,wrapping,nb_emp,nb_extr); //Idk should i just random on nb_rows and cols but
+                                                             //           too afraid to try
+    nb_rows = Module._nb_rows(g);
+    nb_cols = Module._nb_cols(g);
+    printGame(g);
+});
+
+const shuffle = document.getElementById("shuffle"); //Rhuffle button
+shuffle.addEventListener("click", function () {
+    Module._shuffle(g);
+    printGame(g);
+});
+
+const restart = document.getElementById("restart"); //Restart button
+restart.addEventListener("click", function () {
+    Module._reset(g);
+    printGame(g);
+});
+
+const solve = document.getElementById("solve"); //Solve button
+solve.addEventListener("click", function () {
+    let solvable=Module._solve(g);
+    if(solvable)
+        printGame(g);
+    
+});
 
 
 function start() {
@@ -156,7 +199,6 @@ function start() {
     nb_cols = Module._nb_cols(g);
     size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
     Module._play_move(g, 0, 0, 1);
-
     printGame(g);
 }
 
