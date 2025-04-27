@@ -184,19 +184,16 @@ random.addEventListener("click", function () {
     // Get  current selected size 
     const selectedSize = document.getElementById("size_selector").value;
     const [rows, cols] = selectedSize.split("x").map(Number);    
-    // Keep random parameters 
+    // randomize elements
     let wrapping = Math.floor(Math.random() * 2);
     let nb_emp = Math.floor(Math.random() * 3);
     let nb_extr = Math.floor(Math.random() * 3);
     
     // Use the selected dimensions instead of random ones
-    g = Module._new_random(rows, cols, wrapping, nb_emp, nb_extr);
-    
-    // Update the game variables
     nb_rows = rows;
     nb_cols = cols;
+    g = Module._new_random(rows, cols, wrapping, nb_emp, nb_extr);
     size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
-    
     printGame(g);
 });
 
@@ -228,10 +225,10 @@ closeCustom.addEventListener("click", function() {
 applyCustom.addEventListener("click", function() {
     nb_rows = parseInt(document.getElementById("custom-rows").value);
     nb_cols= parseInt(document.getElementById("custom-cols").value);   
-   console.log("Grid size:", nb_rows, nb_cols);
+   console.log("Grid size:", nb_rows, nb_cols); //Test coordinqte on console
 
   
-  if (nb_rows >= 2 && nb_rows<= 12 && nb_cols >= 2 && nb_cols <= 12) {
+  if (nb_rows >= 2 && nb_rows<= 7 && nb_cols >= 2 && nb_cols <= 7) {
     g = Module._new_random(nb_rows,nb_cols, 0,0,0);
     
     printGame(g);
@@ -239,7 +236,7 @@ applyCustom.addEventListener("click", function() {
     size_select.value = "4x4"; //Reaplly value to 4x4 to trigger custom 'change'
     
   } else {
-    alert("Values must be between 2 and 12.");
+    alert("Values must be between 2 and 7.");//Error handeling
   }
 });
 
@@ -255,28 +252,6 @@ function start() {
 }
 
 
-rules.addEventListener("click", function () {
-    Popup.classList.add("show");
-});
-closePopup.addEventListener("click", function () {
-    Popup.classList.remove("show");
-});
-window.addEventListener("click", function (event) {
-    if (event.target == Popup) {
-        Popup.classList.remove("show");
-    }
-});
 
-controls.addEventListener("click", function () {
-    Popup1.classList.add("show");
-});
-closePopup1.addEventListener("click", function () {
-    Popup1.classList.remove("show");
-});
-window.addEventListener("click", function (event) {
-    if (event.target == Popup1) {
-        Popup1.classList.remove("show");
-    }
-});
 
 
