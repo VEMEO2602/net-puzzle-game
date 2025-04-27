@@ -66,7 +66,6 @@
  
  EMSCRIPTEN_KEEPALIVE
  game new_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty, uint nb_extra) {
-     srand(time(NULL));
      return game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
  }
  // EOF

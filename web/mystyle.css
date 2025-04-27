@@ -1,0 +1,196 @@
+@font-face {
+    font-family: 'Bruce';
+    src: url('misc/Bruce\ Forever.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+  }
+
+@font-face {
+    font-family: 'GameFont';
+    src: url('misc/helvetica.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+  
+  :root {
+    --primary-color: #4a6fa5;
+    --secondary-color: #166088;
+    --accent-color: #45b7d1;
+    --light-color: #e8f4f8;
+    --dark-color: #1e3d58;
+    --button-hover: #5fc9e0;
+    --button-active: #3daac1;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'GameFont', sans-serif;
+    background: url('misc/background1.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: var(--light-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  
+  h1 {
+    font-family: 'Bruce', sans-serif;
+    font-size: 3rem;
+    margin-bottom: 20px;
+    text-shadow: 3px 7px 5px rgba(0, 0, 0, 0.5);
+    color: var(--light-color);
+  }
+  
+  #grille {
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(rgba(30, 61, 88, 0.1), rgba(70, 113, 146, 0.1)),
+                url('misc/background.gif') center/cover;
+    margin: 20px 0;
+    padding: 10px;
+    border: 3px solid var(--accent-color);
+    position: relative;
+    backdrop-filter: blur(3px);
+  }
+  
+  /*  gradient for better contrast */
+  #grille::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(0, 0, 0, 0.2) 100%
+    );
+    pointer-events: none; /* Allows clicks to pass through the canvas */
+    border-radius: 5px;
+  }
+  
+  /* Game controls container */
+  div {
+    width: 100%;
+    max-width: 800px; /* Increase to fit all button in one line */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  
+  /* Size selector */
+  #size_selector {
+    padding: 10px 15px;
+    border-radius: 25px;
+    background-color: var(--secondary-color);
+    color: var(--light-color);
+    border: 2px solid var(--accent-color);
+    font-family: 'GameFont', sans-serif;
+    font-size: 1rem;
+    width: 100%;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+  }
+  
+  #size_selector:hover {
+    background-color: var(--primary-color);
+  }
+  
+  #size_selector:focus {
+    outline: none;
+    border-color: var(--button-hover);
+  }
+  
+  /* Labels */
+  label {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+    color: var(--light-color);
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5);
+  }
+  
+  /* Add all button into 1 line  */
+  .game_actions {
+    display: flex;
+    flex-direction: row; 
+    flex-wrap: nowrap;
+    justify-content: space-between; 
+    width: 100%;
+    gap: 10px; 
+    margin-top: 10px;
+  }
+  
+  /* Button sizing for 1 single line */
+  button {
+    background-color: var(--secondary-color);
+    color: var(--light-color);
+    border: none;
+    border-radius: 15px; /* Updated border */
+    padding: 8px 5px; /* Smaller padding */
+    font-family: 'GameFont', sans-serif;
+    font-size: 0.8rem; /* Smaller font */
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    flex: 1 1 0; /* Equal width, allow shrinking */
+    position: relative;
+    overflow: hidden;
+    white-space: nowrap; /* Prevent text wrapping */
+  }
+  
+  button:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg, 
+      transparent, 
+      rgba(255, 255, 255, 0.2), 
+      transparent
+    );
+    transition: 0.5s;
+  }
+  
+  button:hover {
+    background-color: var(--button-hover);
+    transform: translateY(-3px);
+  }
+  
+  button:hover:before {
+    left: 100%;
+  }
+  
+  button:active {
+    background-color: var(--button-active);
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  
+  /* Special buttons with different colors */
+  #random {
+    background-color: var(--accent-color);
+  }
+  
+  #solve {
+    background-color: var(--primary-color);
+  }
+  
+  #restart {
+    background-color: var(--dark-color);
+  }
+  
+  /* Container for the whole control panel */
+  div > div:first-child {
+    width: 100%;
+  }
+  

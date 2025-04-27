@@ -46,60 +46,72 @@ canvas.addEventListener('contextmenu', canvasRightClick);
 function canvasLeftClick(event) {
     var mouse_x = event.offsetX, mouse_y = event.offsetY;
     event.preventDefault(); 
+    
+    // Recalculate size to ensure it's consistent with the current grid
+    size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
+    
     var i = Math.floor(mouse_y / size);
     var j = Math.floor(mouse_x / size);
     console.log("Clicked " , i, j);
 
-    Module._play_move(g, i, j, 1);
+    // Ensure we're within grid bounds
+    if (i >= 0 && i < nb_rows && j >= 0 && j < nb_cols) {
+        Module._play_move(g, i, j, 1);
+        printGame(g);
 
-    printGame(g);
-
-    if (Module._won(g))
-        setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
-
+        if (Module._won(g))
+            setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
+    }
 }
 
 function canvasRightClick(event) {
     var mouse_x = event.offsetX, mouse_y = event.offsetY;
     event.preventDefault(); 
+    
+    // Recalculate size to ensure it's consistent with the current grid
+    size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
+    
     var i = Math.floor(mouse_y / size);
     var j = Math.floor(mouse_x / size);
-    Module._play_move(g, i, j, -1);
+    
+    // Ensure we're within grid bounds
+    if (i >= 0 && i < nb_rows && j >= 0 && j < nb_cols) {
+        Module._play_move(g, i, j, -1);
+        printGame(g);
 
-    printGame(g);
-
-    if (Module._is_over(g))
-        setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
+        if (Module._is_over(g))
+            setTimeout(function () { alert("You win! Wanna play again?"); }, 0);
+    }
 }
-
 
 function printGame(g) {
     console.log("RENDER");
     var ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    var nb_rows = Module._nb_rows(g);
-    var nb_cols = Module._nb_cols(g);
-    var cellSize = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
+    // Update global variables
+    nb_rows = Module._nb_rows(g);
+    nb_cols = Module._nb_cols(g);
+    size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
 
-    // Vẽ lưới
+    // Draw grid apply colors
     ctx.strokeStyle = "#000000";
     for (var row = 0; row <= nb_rows; row++) {
-        var y = row * cellSize;
+        var y = row * size;
         ctx.beginPath();
         ctx.moveTo(0, y);
-        ctx.lineTo(cellSize * nb_cols, y);
+        ctx.lineTo(size * nb_cols, y);
         ctx.stroke();
     }
     for (var col = 0; col <= nb_cols; col++) {
-        var x = col * cellSize;
+        var x = col * size;
         ctx.beginPath();
         ctx.moveTo(x, 0);
-        ctx.lineTo(x, cellSize * nb_rows);
+        ctx.lineTo(x, size * nb_rows);
         ctx.stroke();
     }
 
-    // Vẽ từng mảnh (shape + orientation)
+    // Draw each piece (shape + orientation)
     for (var row = 0; row < nb_rows; row++) {
         for (var col = 0; col < nb_cols; col++) {
             var shape = Module._get_piece_shape(g, row, col);
@@ -127,7 +139,7 @@ function printGame(g) {
                     break;
             }
             if (img) {
-                ctx.drawImage(img, col * cellSize, row * cellSize, cellSize, cellSize);
+                ctx.drawImage(img, col * size, row * size, size, size);
             }
         }
     }
@@ -159,15 +171,22 @@ redo.addEventListener("click", function () {
 
 const random = document.getElementById("random");//Random game
 random.addEventListener("click", function () {
-    let wrapping = Math.floor(Math.random() * 2) ; //Random boolean
-    let nb_emp = Math.floor(Math.random() * 3) ;
+    // Get  current selected size 
+    const selectedSize = document.getElementById("size_selector").value;
+    const [rows, cols] = selectedSize.split("x").map(Number);    
+    // Keep random parameters 
+    let wrapping = Math.floor(Math.random() * 2);
+    let nb_emp = Math.floor(Math.random() * 3);
     let nb_extr = Math.floor(Math.random() * 3);
-    let rows = Math.floor(Math.random() * 10)+1 ;
-    let cols = Math.floor(Math.random() * 10)+1 ;
-    g=Module._new_random(rows,cols,wrapping,nb_emp,nb_extr); //Idk should i just random on nb_rows and cols but
-                                                             //           too afraid to try
-    nb_rows = Module._nb_rows(g);
-    nb_cols = Module._nb_cols(g);
+    
+    // Use the selected dimensions instead of random ones
+    g = Module._new_random(rows, cols, wrapping, nb_emp, nb_extr);
+    
+    // Update the game variables
+    nb_rows = rows;
+    nb_cols = cols;
+    size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
+    
     printGame(g);
 });
 
@@ -201,6 +220,8 @@ function start() {
     Module._play_move(g, 0, 0, 1);
     printGame(g);
 }
+
+
 
 rules.addEventListener("click", function () {
     Popup.classList.add("show");

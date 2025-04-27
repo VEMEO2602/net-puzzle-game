@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>Net Game</title>
+    <link rel="stylesheet" href="mystyle.css">
 </head>
 <body>
 
@@ -13,15 +14,17 @@
     <!-- Add buttons -->
     <div>
         <div style="display: flex; flex-direction: column;">
-			<label for="size_selector">Grid Size :</label>
+            <label for="size_selector">Grid Size :</label>
             <select id="size_selector">
                 <option value="2x2">2x2</option>
-                <option value="2x3" selected>2x3</option>
                 <option value="3x3">3x3</option>
-                <option value="4x4">4x4</option>
+                <option value="4x4" selected>4x4</option>
                 <option value="5x5">5x5</option>
+                <option value="6x6">6x6</option>
+                <option value="7x7">7x7</option>
+                <option value="custom">Custom</option>
             </select>
-		</div>
+            </div>
         <div class="game_actions">
             <button id="restart">Restart</button>
             <button id="solve">Solve</button>
