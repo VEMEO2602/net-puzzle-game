@@ -47,7 +47,7 @@ function canvasLeftClick(event) {
     var mouse_x = event.offsetX, mouse_y = event.offsetY;
     event.preventDefault(); 
     
-    // Recalculate size to ensure it's consistent with the current grid
+    // Recalculate size 
     size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
     
     var i = Math.floor(mouse_y / size);
@@ -68,7 +68,7 @@ function canvasRightClick(event) {
     var mouse_x = event.offsetX, mouse_y = event.offsetY;
     event.preventDefault(); 
     
-    // Recalculate size to ensure it's consistent with the current grid
+    // Recalculate size 
     size = Math.min(canvas.width / nb_cols, canvas.height / nb_rows);
     
     var i = Math.floor(mouse_y / size);
@@ -145,9 +145,19 @@ function printGame(g) {
     }
 }
 
+const customPopup = document.getElementById("custom-popup");
+const applyCustom = document.getElementById("apply-custom");
+const closeCustom = document.getElementById("close-custom");
+
+
 const size_select=document.getElementById("size_selector"); //Size selector, gen new game when a new size is chose 
 size_select.addEventListener("change", function () {
+
     var value=size_select.value;
+    if(this.value==="custom"){
+        customPopup.style.display = "block";
+        return;
+    }
     var [i, j] = value.split("x").map(Number); //Split the string into 2 ints i j
     console.log("Grid size:", i, j);
     nb_rows = i;
@@ -210,6 +220,29 @@ solve.addEventListener("click", function () {
     
 });
 
+closeCustom.addEventListener("click", function() {
+    customPopup.style.display = "none";
+    sizeSelect.value = "4x4"; // Reset to default
+  });
+
+applyCustom.addEventListener("click", function() {
+    nb_rows = parseInt(document.getElementById("custom-rows").value);
+    nb_cols= parseInt(document.getElementById("custom-cols").value);   
+   console.log("Grid size:", nb_rows, nb_cols);
+
+  
+  if (nb_rows >= 2 && nb_rows<= 12 && nb_cols >= 2 && nb_cols <= 12) {
+    g = Module._new_random(nb_rows,nb_cols, 0,0,0);
+    
+    printGame(g);
+    customPopup.style.display = "none";
+    size_select.value = "4x4"; //Reaplly value to 4x4 to trigger custom 'change'
+    
+  } else {
+    alert("Values must be between 2 and 12.");
+  }
+});
+
 
 function start() {
     console.log("call start routine");
@@ -220,7 +253,6 @@ function start() {
     Module._play_move(g, 0, 0, 1);
     printGame(g);
 }
-
 
 
 rules.addEventListener("click", function () {
@@ -246,3 +278,5 @@ window.addEventListener("click", function (event) {
         Popup1.classList.remove("show");
     }
 });
+
+

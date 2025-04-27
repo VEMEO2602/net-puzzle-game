@@ -9,9 +9,7 @@
 
     <h1>Net Game </h1>
 
-    <!-- Add canvas -->
 
-    <!-- Add buttons -->
     <div>
         <div style="display: flex; flex-direction: column;">
             <label for="size_selector">Grid Size :</label>
@@ -34,9 +32,18 @@
             <button id="shuffle">Shuff</button>
             </div>
     </div>
+    <div id="custom-popup">
+            <label>Rows: <input type="number" id="custom-rows" min="2" max="7" value="4"></label><br>
+            <label>Cols: <input type="number" id="custom-cols" min="2" max="7" value="4"></label><br>
+            <button id="apply-custom">Apply</button>
+            <button id="close-custom">Cancel</button>
+        
+    </div>
+
+
     <canvas id="grille" width="500" height="500"></canvas>
     <script src="game.js"></script>
     <script src="demo.js"></script>
-
+    
 </body>
 </html>

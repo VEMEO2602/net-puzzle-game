@@ -1,3 +1,4 @@
+/*Font for the face :) */
 @font-face {
     font-family: 'Bruce';
     src: url('misc/Bruce\ Forever.ttf') format('truetype');
@@ -15,7 +16,7 @@
   :root {
     --primary-color: #4a6fa5;
     --secondary-color: #166088;
-    --accent-color: #45b7d1;
+    --accent-color: rgb(69, 183, 209);
     --light-color: #e8f4f8;
     --dark-color: #1e3d58;
     --button-hover: #5fc9e0;
@@ -69,7 +70,7 @@
       rgba(255, 255, 255, 0.1) 0%,
       rgba(0, 0, 0, 0.2) 100%
     );
-    pointer-events: none; /* Allows clicks to pass through the canvas */
+    pointer-events: none; /* Allows clicks to the canvas */
     border-radius: 5px;
   }
   
@@ -115,6 +116,38 @@
     color: var(--light-color);
     text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.5);
   }
+#custom-popup {
+  font-family: 'GameFont';
+  position: fixed; /* Fix pos in the middle */
+  top: 50%; 
+  left: 50%;
+  transform: translate(-50%, -50%); /* Center the box */
+  background: rgb(255, 255, 255);
+  border: 2px solid rgb(70, 86, 139);
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  display: none; 
+  z-index: 100; /* on top canvas*/
+  width: 8vw;  /* Resize by hand */
+  height: 11vh;   
+  box-sizing: border-box;
+
+}
+
+#custom-popup label {
+  color: black;
+}
+
+#custom-popup button {
+  display: inline-block;   /* Make buttons sit side by side */
+  margin: 0 12px;          
+}
+
+#button-container {
+  text-align: center;      /* Center the button group */
+  width: 100%;
+}
+
   
   /* Add all button into 1 line  */
   .game_actions {
@@ -189,8 +222,7 @@
     background-color: var(--dark-color);
   }
   
-  /* Container for the whole control panel */
-  div > div:first-child {
-    width: 100%;
-  }
+
+
+  
   
